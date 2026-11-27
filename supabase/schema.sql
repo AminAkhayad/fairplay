@@ -624,6 +624,22 @@ language sql stable security definer set search_path = public as $$
   limit least(greatest(p_limit, 1), 50)
 $$;
 
+-- ---------- WhatsApp -------------------------------------------------
+-- WhatsApp number of the team captain. Private: only the team owner can read or
+-- change it; other teams never see it. The Edge Function "notify" reads it (service
+-- role) to send WhatsApp messages through the WhatsApp Business Platform (Meta).
+create table if not exists public.team_contacts (
+  team_id          uuid primary key references public.teams(id) on delete cascade,
+  phone            text not null check (phone ~ '^\+[1-9][0-9]{7,14}$'),
+  whatsapp_opt_in  boolean not null default true,
+  updated_at       timestamptz not null default now()
+);
+alter table public.team_contacts add column if not exists whatsapp_opt_in boolean not null default true;
+alter table public.team_contacts enable row level security;
+drop policy if exists contacts_own on public.team_contacts;
+create policy contacts_own on public.team_contacts for all to authenticated
+  using (team_id = public.my_team()) with check (team_id = public.my_team());
+
 -- ---------- push notifications -------------------------------------
 -- One row per phone/browser that turned on notifications. The Edge Function
 -- "notify" (supabase/functions/notify) reads these to send push messages.

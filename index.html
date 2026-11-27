@@ -179,6 +179,11 @@ select.input option{background:var(--surface);color:var(--text)}
 .invalid .msg{display:block}
 .form-error{color:var(--danger);font-size:14px;margin-top:12px;min-height:1px}
 .ok-msg{color:var(--ok-dot);font-size:14px;margin-top:12px;line-height:1.45}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:13.5px;line-height:1.45;cursor:pointer;color:#d1d5db}
+.check input{width:20px;height:20px;accent-color:var(--ok);flex:none;margin-top:1px}
+.check.invalid span{color:var(--danger)}
+.field .check{display:flex;font-weight:400;font-size:13.5px;margin-bottom:0}
+.field .logo-up{display:flex;margin-bottom:0;font-weight:500}
 .linkbtn{color:var(--accent);font-weight:600;font-size:14px}
 .welcome{justify-content:center;text-align:center}
 .welcome .hero{margin:auto 0;display:flex;flex-direction:column;align-items:center}
@@ -350,6 +355,15 @@ function logo(t, size=40){
   return t.logo_url ? `<span class="logo" style="width:${size}px;height:${size}px"><img src="${esc(t.logo_url)}" alt="" loading="lazy"></span>`
                     : `<span class="logo" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">${esc(initials(t.name))}</span>`;
 }
+/* phone numbers: 0470 12 34 56, +32 470..., 0032 470... -> +32470123456 (null = invalid, '' = empty) */
+function normPhone(v){
+  let p = String(v || '').replace(/[\s.\-\/()]/g, '');
+  if(!p) return '';
+  if(p.startsWith('00')) p = '+' + p.slice(2);
+  else if(p.startsWith('0')) p = '+32' + p.slice(1);
+  return /^\+[1-9][0-9]{7,14}$/.test(p) ? p : null;
+}
+const showPhone = p => p ? p.replace(/^\+32(\d{3})(\d{2})(\d{2})(\d{2})$/, '+32 $1 $2 $3 $4') : '';
 const teamLine = t => [t?.player_count ? `${t.player_count} spelers` : '', levelName(t?.level)].filter(Boolean).join(' · ');
 function readImg(file, size=240){
   return new Promise((res,rej)=>{
@@ -432,7 +446,7 @@ const now = new Date();
 let ui = { screen:'welcome', tab:'planning', y:now.getFullYear(), m:now.getMonth(), date:todayIso(), dur:60, time:null,
            showMonth:false, sheet:null, err:'', info:'', adminMonths:12 };
 let st;
-function resetState(){ st = { user:null, team:null, matches:[], calls:[], isAdmin:false, admin:null } }
+function resetState(){ st = { user:null, team:null, contact:null, matches:[], calls:[], isAdmin:false, admin:null } }
 resetState();
 let draft = null, channel = null;
 const me = () => st.team?.id;
@@ -444,6 +458,7 @@ const openCalls = day => st.calls.filter(c => c.day === day && c.status === 'ope
 /* ================= loading ================= */
 async function loadTeam(){
   st.team = await q(sb.from('teams').select('*').eq('owner', st.user.id).maybeSingle());
+  st.contact = st.team ? await q(sb.from('team_contacts').select('phone, whatsapp_opt_in').eq('team_id', st.team.id).maybeSingle()).catch(() => null) : null;
 }
 async function loadMatches(){
   const id = me();
@@ -508,8 +523,9 @@ async function route(){
 }
 function newDraft(){
   const t = st.team;
-  draft = t ? {name:t.name, logo:t.logo_url, level:t.level || '', count:t.player_count || 8}
-            : {name:'', logo:null, level:'', count:8};
+  draft = t ? {name:t.name, logo:t.logo_url, level:t.level || '', count:t.player_count || 8,
+               phone: st.contact ? showPhone(st.contact.phone) : '', wa: st.contact ? st.contact.whatsapp_opt_in : false}
+            : {name:'', logo:null, level:'', count:8, phone:'', wa:false};
 }
 function pickDay(d){ ui.date = d; const x = parse(d); ui.y = x.getFullYear(); ui.m = x.getMonth(); ui.time = null }
 
@@ -601,6 +617,12 @@ team: () => {
         <b id="count">${draft.count}</b>
         <button type="button" class="navbtn" data-act="count" data-arg="1" aria-label="Meer">${I.plus}</button></div>
       <div class="hint">Met hoeveel spelers zijn jullie, wissels inbegrepen?</div></div>
+    <div class="field" id="f-phone"><label for="phone">WhatsApp-nummer van de kapitein</label>
+      <input class="input" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="bv. 0470 12 34 56" value="${esc(draft.phone)}" data-draft="phone" maxlength="20">
+      <div class="msg">Vul een geldig gsm-nummer in, bv. 0470 12 34 56</div>
+      <label class="check" id="f-wa"><input type="checkbox" data-draft="wa" ${draft.wa?'checked':''}>
+        <span>Ja, stuur ons een WhatsApp-bericht als een team een tegenstander zoekt, en als onze wedstrijd bevestigd of geannuleerd wordt. Andere teams zien ons nummer nooit. Uitzetten kan altijd in Mijn profiel.</span></label>
+      <div class="hint">Optioneel, maar zo mis je geen enkele wedstrijd.</div></div>
     <div class="form-error" id="teamErr"></div>
     <div class="push">
       <button class="btn btn-red btn-block" data-act="saveTeam">Opslaan</button>
@@ -697,7 +719,14 @@ profile: () => {
     <p class="subtle" style="margin-top:8px"><b style="color:var(--text)">Status:</b> ${notif}</p>
     ${(notifSupported() && Notification.permission === 'default') || (isIOS() && !isStandalone()) ? `<div class="row-btns" style="margin-top:14px"><button class="btn btn-red" data-act="enableNotif">Meldingen aanzetten</button></div>` : ''}
   </section>
-  <section class="step">${stepTitle(3, 'Account')}
+  <section class="step">${stepTitle(3, 'WhatsApp')}
+    ${st.contact ? `<p class="subtle">WhatsApp-berichten: <b style="color:var(--text)">${st.contact.whatsapp_opt_in ? 'aan' : 'uit'}</b> · ${esc(showPhone(st.contact.phone))}</p>
+      <div class="row-btns" style="margin-top:14px">${st.contact.whatsapp_opt_in
+        ? `<button class="btn-remove" data-act="toggleWa">WhatsApp-berichten uitzetten</button>`
+        : `<button class="btn btn-confirm" data-act="toggleWa">WhatsApp-berichten aanzetten</button>`}</div>`
+      : `<p class="subtle">Vul het WhatsApp-nummer van de kapitein in via <b style="color:var(--text)">Team aanpassen</b> om een bericht te krijgen als een team een tegenstander zoekt.</p>`}
+  </section>
+  <section class="step">${stepTitle(4, 'Account')}
     <p class="subtle">${esc(st.user.email)}${st.isAdmin ? ' · <span class="badge">Admin</span>' : ''}</p>
     <div class="row-btns" style="margin-top:14px">
       <button class="btn btn-outline" style="height:40px" data-act="changePw">Wachtwoord wijzigen</button>
@@ -920,14 +949,21 @@ const A = {
     const mark = (el,bad) => { el.classList.toggle('invalid',bad); if(bad&&!first) first=el };
     mark(document.getElementById('f-tname'), !draft.name.trim());
     mark(document.getElementById('f-level'), !draft.level);
+    const phone = normPhone(draft.phone);
+    mark(document.getElementById('f-phone'), phone === null);
+    mark(document.getElementById('f-wa'), !!phone && !draft.wa);
     const err = document.getElementById('teamErr');
-    if(first){ err.textContent='Vul de velden in het rood in.'; first.scrollIntoView({behavior:'smooth',block:'center'}); return }
+    if(first){ err.textContent = phone && !draft.wa && document.querySelectorAll('.invalid').length === 1
+        ? 'Vink het vakje aan om WhatsApp-berichten te krijgen, of laat het nummer leeg.' : 'Vul de velden in het rood in.';
+      first.scrollIntoView({behavior:'smooth',block:'center'}); return }
     err.textContent='';
     run(async()=>{
       const logoUrl = draft.logo?.startsWith('data:') ? await uploadImage(draft.logo,'logo') : (draft.logo || null);
       const row = {name:draft.name.trim(), level:draft.level, player_count:draft.count, logo_url:logoUrl};
-      if(st.team) await q(sb.from('teams').update(row).eq('id', me()));
-      else await q(sb.from('teams').insert({...row, province:DEFAULT_PROVINCE}));
+      const team = st.team ? await q(sb.from('teams').update(row).eq('id', me()).select('id').single())
+                           : await q(sb.from('teams').insert({...row, province:DEFAULT_PROVINCE}).select('id').single());
+      if(phone) await q(sb.from('team_contacts').upsert({team_id:team.id, phone, whatsapp_opt_in:!!draft.wa, updated_at:new Date().toISOString()}, {onConflict:'team_id'}));
+      else if(st.contact) await q(sb.from('team_contacts').delete().eq('team_id', team.id));
       toast('Team opgeslagen'); ui.tab='planning';
       await route();
     });
@@ -951,6 +987,11 @@ const A = {
     });
   },
   changePw(){ openSheet({type:'password'}) },
+  toggleWa(){ run(async()=>{
+    const on = !st.contact.whatsapp_opt_in;
+    await q(sb.from('team_contacts').update({whatsapp_opt_in:on, updated_at:new Date().toISOString()}).eq('team_id', me()));
+    st.contact.whatsapp_opt_in = on; refresh(); toast(on ? 'WhatsApp-berichten staan aan' : 'WhatsApp-berichten staan uit');
+  })},
   deleteAccount(){
     if(!confirm('Je account verwijderen?\n\nJe team, zoekopdrachten en wedstrijden worden definitief verwijderd.')) return;
     if((prompt('Typ VERWIJDER om te bevestigen') || '').trim().toUpperCase() !== 'VERWIJDER') return toast('Account niet verwijderd');
@@ -1017,6 +1058,7 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('input', e => {
   const k = e.target.dataset.draft; if(k==null || !draft) return;
+  if(k === 'wa'){ draft.wa = e.target.checked; e.target.closest('.check').classList.remove('invalid'); const te = document.getElementById('teamErr'); if(te) te.textContent = ''; return }
   draft[k] = e.target.value;
   const holder = e.target.closest('.field'); if(holder && e.target.value.trim()) holder.classList.remove('invalid');
 });

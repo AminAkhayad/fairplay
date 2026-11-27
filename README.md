@@ -59,3 +59,22 @@ also when the app is closed. Android: works in Chrome. iPhone: only after "Add t
    - table `matches`, events Insert + Update
    - table `messages`, event Insert (only needed if chat comes back)
 
+## WhatsApp messages (optional, paid per message)
+
+When a team searches an opponent, every other team that gave a WhatsApp number (and ticked consent)
+gets a WhatsApp message; the searching team gets one when its search is confirmed, the other team
+when a friendly is cancelled. This uses the official **WhatsApp Business Platform (Meta Cloud API)**;
+a normal WhatsApp account cannot send automatic messages.
+
+1. Create a Meta Business account and a WhatsApp Business app at <https://developers.facebook.com>
+   (WhatsApp → Getting started). Add a phone number for Fair Play (not a number already used in WhatsApp).
+2. Create 3 message templates (WhatsApp Manager → Message templates), language **Dutch (nl)**:
+   - `tegenstander_gezocht`: `⚽ {{1}} zoekt een tegenstander op {{2}} om {{3}} ({{4}}) bij Circus Arena. Wie eerst bevestigt in Fair Play, speelt!`
+   - `wedstrijd_bevestigd`: `✅ {{1}} heeft bevestigd: jullie spelen op {{2}} om {{3}} bij Circus Arena.`
+   - `wedstrijd_geannuleerd`: `❌ {{1}} heeft de wedstrijd van {{2}} om {{3}} geannuleerd.`
+   Example values for review: `Gent FC`, `za 14 nov`, `20:00`, `1u30`.
+3. Create a **permanent access token** (System user in Business Settings, permission `whatsapp_business_messaging`).
+4. Supabase → Edge Functions → Secrets: `WHATSAPP_TOKEN` (the token) and `WHATSAPP_PHONE_NUMBER_ID`
+   (shown next to the phone number in the Meta app). Optional: `WHATSAPP_API_VERSION` (default `v23.0`).
+5. Make sure the webhooks on `calls` (Insert) and `matches` (Insert + Update) exist (see push notifications).
+

@@ -1,8 +1,12 @@
-// Supabase Edge Function "notify": sends push notifications to phones.
+// Supabase Edge Function "notify": sends push notifications and WhatsApp messages.
 // Called by Database Webhooks on the tables "calls" (insert), "matches" and "messages".
 //
 // Secrets (Edge Functions → Secrets): VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
 // VAPID_SUBJECT (e.g. mailto:you@example.com) and WEBHOOK_SECRET.
+// WhatsApp (optional, WhatsApp Business Platform / Meta Cloud API):
+//   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, and optionally WHATSAPP_API_VERSION (default v23.0),
+//   WHATSAPP_LANG (default nl), WHATSAPP_TEMPLATE_SEARCH / _MATCH / _CANCEL (template names),
+//   VENUE_NAME (default Circus Arena). WhatsApp is skipped when the token is missing.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 import webpush from 'npm:web-push@3.6.7';
@@ -80,14 +84,61 @@ export function describe(p: Payload, names: Record<string, string>, provinces: R
   return [];
 }
 
+/* ---------- which WhatsApp template to send ---------- */
+// Templates must be approved by Meta first (see README). {{1}}, {{2}}… are filled in with params.
+export type Wa = { team?: string; allExcept?: string; province?: string; template: 'search' | 'match' | 'cancel'; params: string[] };
+export function whatsappFor(p: Payload, names: Record<string, string>, provinces: Record<string, string> = {}): Wa[] {
+  const r = p.record;
+  if (!r) return [];
+  const n = (id: string) => names[id] || 'Een team';
+  const when = (x: Row) => [day(x.day), String(x.kickoff || '').slice(0, 5)];
+  if (p.table === 'calls' && p.type === 'INSERT' && r.status === 'open') {
+    // {{1}} team zoekt een tegenstander op {{2}} om {{3}} ({{4}})
+    return [{ allExcept: r.team_id, province: provinces[r.team_id], template: 'search', params: [n(r.team_id), ...when(r), dur(r.duration_minutes)] }];
+  }
+  if (p.table !== 'matches') return [];
+  if (p.type === 'INSERT' && r.status === 'accepted') {
+    // {{1}} heeft bevestigd: wedstrijd op {{2}} om {{3}}
+    return [{ team: r.challenger, template: 'match', params: [n(r.opponent), ...when(r)] }];
+  }
+  const o = p.old_record || {};
+  if (p.type === 'UPDATE' && o.status === 'accepted' && r.status === 'cancelled' && r.cancelled_by) {
+    // {{1}} heeft de wedstrijd van {{2}} om {{3}} geannuleerd
+    const other = r.cancelled_by === r.challenger ? r.opponent : r.challenger;
+    return [{ team: other, template: 'cancel', params: [n(r.cancelled_by), ...when(r)] }];
+  }
+  return [];
+}
+
 /* ---------- sending ---------- */
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-webpush.setVapidDetails(
+const PUSH_ON = !!(Deno.env.get('VAPID_PUBLIC_KEY') && Deno.env.get('VAPID_PRIVATE_KEY'));
+if (PUSH_ON) webpush.setVapidDetails(
   Deno.env.get('VAPID_SUBJECT') || 'mailto:admin@example.com',
   Deno.env.get('VAPID_PUBLIC_KEY')!,
   Deno.env.get('VAPID_PRIVATE_KEY')!,
 );
 const SECRET = Deno.env.get('WEBHOOK_SECRET');
+const WA_TOKEN = Deno.env.get('WHATSAPP_TOKEN'), WA_PHONE_ID = Deno.env.get('WHATSAPP_PHONE_NUMBER_ID');
+const WA_VERSION = Deno.env.get('WHATSAPP_API_VERSION') || 'v23.0', WA_LANG = Deno.env.get('WHATSAPP_LANG') || 'nl';
+const WA_TEMPLATES: Record<string, string> = {
+  search: Deno.env.get('WHATSAPP_TEMPLATE_SEARCH') || 'tegenstander_gezocht',
+  match: Deno.env.get('WHATSAPP_TEMPLATE_MATCH') || 'wedstrijd_bevestigd',
+  cancel: Deno.env.get('WHATSAPP_TEMPLATE_CANCEL') || 'wedstrijd_geannuleerd',
+};
+
+async function sendWhatsApp(phone: string, template: string, params: string[]) {
+  const res = await fetch(`https://graph.facebook.com/${WA_VERSION}/${WA_PHONE_ID}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${WA_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp', to: phone.replace(/^\+/, ''), type: 'template',
+      template: { name: template, language: { code: WA_LANG },
+        components: [{ type: 'body', parameters: params.map(text => ({ type: 'text', text })) }] },
+    }),
+  });
+  if (!res.ok) throw new Error(`WhatsApp ${res.status}: ${await res.text()}`);
+}
 
 Deno.serve(async (req) => {
   // only our own database webhook may call this function
@@ -102,7 +153,7 @@ Deno.serve(async (req) => {
   const provinces = Object.fromEntries((teams || []).map(t => [t.id, t.province]));
 
   let sent = 0, removed = 0;
-  for (const note of describe(payload, names, provinces)) {
+  for (const note of PUSH_ON ? describe(payload, names, provinces) : []) {
     // who receives it: one team's owner, or every other team's owner in the province
     let users: string[] = [];
     if (note.team && owners[note.team]) users = [owners[note.team]];
@@ -129,5 +180,24 @@ Deno.serve(async (req) => {
       }
     }
   }
-  return Response.json({ sent, removed });
+
+  // WhatsApp to captains who gave their number and did not switch it off
+  let whatsapp = 0;
+  if (WA_TOKEN && WA_PHONE_ID) {
+    for (const w of whatsappFor(payload, names, provinces)) {
+      let teamIds: string[] = [];
+      if (w.team) teamIds = [w.team];
+      if (w.allExcept && w.province) {
+        const { data: all } = await sb.from('teams').select('id').eq('province', w.province).neq('id', w.allExcept);
+        teamIds = (all || []).map(t => t.id);
+      }
+      if (!teamIds.length) continue;
+      const { data: contacts } = await sb.from('team_contacts').select('phone').in('team_id', teamIds).eq('whatsapp_opt_in', true);
+      for (const c of contacts || []) {
+        try { await sendWhatsApp(c.phone, WA_TEMPLATES[w.template], w.params); whatsapp++; }
+        catch (e: any) { console.error('whatsapp failed', e?.message); }
+      }
+    }
+  }
+  return Response.json({ sent, removed, whatsapp });
 });
