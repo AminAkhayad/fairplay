@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="nl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B1F17">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Fair Play</title>
@@ -14,13 +14,14 @@
 <meta name="apple-mobile-web-app-title" content="Fair Play">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Roboto+Mono:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0B1F17; --surface:#11291F; --surface2:#163226; --border:#24443A;
-  --text:#EEF5EF; --muted:#8FA89A; --accent:#C6F432; --accent-ink:#0B1F17;
-  --danger:#FF6B5E; --radius:12px;
-  --cond:'Barlow Condensed',system-ui,sans-serif; --body:'Barlow',system-ui,sans-serif;
+  --bg:#0b1015; --surface:#10141b; --surface2:#161d27; --border:#2a3442; --black:#000;
+  --text:#f3f4f6; --muted:#9aa4b2; --dim:#5d6878;
+  --accent:#e3262f; --accent-soft:rgba(227,38,47,.14); --accent-ink:#fff;
+  --ok:#16a34a; --ok-dot:#22c55e; --danger:#ef4444; --warn:#f59e0b;
+  --radius:16px; --body:'Inter',system-ui,-apple-system,sans-serif; --mono:'Roboto Mono',ui-monospace,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--text);font-family:var(--body);-webkit-font-smoothing:antialiased}
@@ -28,267 +29,223 @@ body{min-height:100dvh}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 img{display:block}
-.hidden{display:none!important}
+a{color:inherit}
 
-/* ---------- layout ---------- */
-.screen{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(env(safe-area-inset-bottom) + 24px);max-width:480px;margin:0 auto}
-.screen.with-nav{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
-.push{margin-top:auto}
-.brand{display:flex;align-items:center;gap:8px;font-family:var(--cond);font-weight:800;font-size:19px;letter-spacing:.04em;margin-bottom:28px}
-.brand svg{width:24px;height:24px;color:var(--accent)}
-h1{font-family:var(--body);font-weight:700;font-size:28px;line-height:1.15;letter-spacing:-.01em}
-.lead{color:var(--muted);font-size:14px;line-height:1.45;margin-top:6px}
-.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:26px 0 10px}
+/* ---------- top bar (desktop) & tab bar (phone) ---------- */
+.appbar{position:sticky;top:0;z-index:30;background:var(--black);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+.appbar .in{max-width:1240px;margin:0 auto;height:72px;display:flex;align-items:center;gap:24px;padding:0 20px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:19px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.brand svg{width:28px;height:28px;color:var(--accent)}
+.topnav{flex:1;display:flex;justify-content:center;gap:6px}
+.topnav button{padding:10px 18px;border-radius:8px;font-size:15px;font-weight:500;color:#e5e7eb}
+.topnav button:hover{background:#151b24}
+.topnav button.on{background:var(--accent-soft);color:var(--accent)}
+.iconbtn{width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:8px;color:#e5e7eb}
+.iconbtn:hover{background:#151b24}
+.iconbtn svg{width:22px;height:22px}
+.tabbar{display:none}
+@media (max-width:899px){
+  .topnav{display:none}
+  .appbar .in{height:64px;justify-content:space-between}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--black);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0 9px;font-size:11px;color:var(--muted)}
+  .tabbar button svg{width:22px;height:22px}
+  .tabbar button.on{color:var(--accent);font-weight:600}
+}
 
-/* ---------- welcome ---------- */
-.welcome{justify-content:center;text-align:center}
-.welcome .hero{margin:auto 0;display:flex;flex-direction:column;align-items:center}
-.welcome .hero svg{width:84px;height:84px;color:var(--accent)}
-.welcome .hero h1{font-family:var(--cond);font-weight:800;font-size:58px;letter-spacing:.03em;margin-top:18px}
-.welcome .hero p{color:var(--text);opacity:.85;font-size:15px;line-height:1.45;max-width:270px;margin-top:10px}
+/* ---------- page ---------- */
+.page{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+@media (max-width:899px){ .page{padding:16px 14px calc(96px + env(safe-area-inset-bottom))} }
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px}
+@media (max-width:599px){ .step{padding:18px 14px} }
+.step-title{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px}
+.step-title .num{width:30px;height:30px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.step-title h2{font-size:18px;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
+@media (max-width:599px){ .step-title h2{font-size:15px} }
+.subtle{color:var(--muted);font-size:14px;line-height:1.5}
+.center{text-align:center}
 
-/* ---------- forms ---------- */
+/* option cards (duration) */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px 10px;text-align:center;transition:border-color .15s,background .15s}
+.opt:hover{border-color:#3a4658}
+.opt b{display:block;font-size:20px;font-weight:800}
+.opt small{display:block;margin-top:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.opt.on{background:rgba(227,38,47,.12);border-color:var(--accent)}
+.opt.on small{color:var(--accent)}
+
+/* month calendar */
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.cal-head b{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.cal-head .arrows{display:flex;gap:6px}
+.navbtn{height:36px;min-width:36px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;color:#e5e7eb}
+.navbtn:disabled{opacity:.35;cursor:default}
+.navbtn svg{width:16px;height:16px}
+.mcal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 8px}
+.mcal .wd{text-align:center;font-size:12px;color:var(--muted);padding-bottom:6px}
+.mday{position:relative;height:42px;border-radius:8px;font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center}
+.mday:hover:not(:disabled){background:var(--surface2)}
+.mday:disabled{color:var(--dim);cursor:default}
+.mday.on{background:var(--accent);color:#fff;box-shadow:0 0 0 1px var(--accent)}
+.mday .dot{position:absolute;bottom:4px;width:6px;height:6px;border-radius:50%;background:var(--ok-dot)}
+.mday.mine{box-shadow:inset 0 0 0 2px var(--accent)}
+.mday.on .dot{background:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;border-top:1px solid var(--border);margin-top:14px;padding-top:12px;font-size:12px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+/* phone: day strip */
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.sday{flex:none;width:58px;padding:9px 0 8px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);text-align:center;scroll-snap-align:start;position:relative}
+.sday small{display:block;font-size:12px;color:var(--muted)}
+.sday b{display:block;font-size:20px;font-weight:800;margin:2px 0}
+.sday.on{background:var(--accent);border-color:var(--accent)}
+.sday.on small{color:#fde2e3}
+.sday .dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--ok-dot)}
+.sday.mine{box-shadow:inset 0 0 0 2px var(--accent)}
+.desk-only{display:block}.phone-only{display:none}
+@media (max-width:699px){ .desk-only{display:none}.phone-only{display:block} }
+.more{margin:12px auto 0}
+
+/* slot cards */
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
+.slot{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;display:flex;align-items:center;gap:14px}
+.slot .time{font-family:var(--mono);font-size:24px;font-weight:700;letter-spacing:.02em;line-height:1}
+.slot .time small{display:block;font-family:var(--body);font-size:12px;font-weight:500;color:var(--muted);margin-top:6px;letter-spacing:0}
+.slot .who{flex:1;min-width:0}
+.slot .who b{display:block;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+@media (max-width:420px){ .slot{gap:10px;padding:14px 12px} .slot .time{font-size:20px} .btn-confirm{padding:0 16px;height:44px} }
+.slot .who span{font-size:12.5px;color:var(--muted)}
+.slot.mine{border-color:rgba(227,38,47,.5)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);margin-bottom:4px}
+.tag.ok{background:rgba(34,197,94,.15);color:var(--ok-dot)}
+
+/* time chips */
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
+.tchip{height:44px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);font-family:var(--mono);font-weight:700;font-size:15px}
+.tchip:hover:not(:disabled){border-color:#3a4658}
+.tchip.on{background:rgba(227,38,47,.12);border-color:var(--accent);color:var(--accent)}
+.tchip:disabled{opacity:.35;cursor:default}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:10px;font-weight:700;font-size:15px;transition:filter .15s,transform .06s}
+.btn:active{transform:scale(.98)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn svg{width:18px;height:18px}
+.btn-red{background:var(--accent);color:#fff}
+.btn-outline{border:1px solid var(--border);background:var(--surface2);color:#e5e7eb}
+.btn-wa{background:#25d366;color:#06240f}
+.btn-block{width:100%}
+.btn-big{height:56px;font-size:16px;font-weight:800;letter-spacing:.02em}
+/* "Bevestig": green and bold — "Verwijder": red and light */
+.btn-confirm{background:var(--ok);color:#fff;height:46px;padding:0 22px;border-radius:10px;font-weight:800;font-size:15px;letter-spacing:.02em;box-shadow:0 0 0 1px rgba(255,255,255,.06) inset}
+.btn-remove{height:34px;padding:0 12px;border-radius:8px;border:1px solid rgba(239,68,68,.7);color:var(--danger);font-weight:500;font-size:13px;background:transparent}
+.btn-remove:hover{background:rgba(239,68,68,.08)}
+.row-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* cards in "mijn wedstrijden" */
+.list{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card-top{display:flex;align-items:center;gap:14px}
+.card-top .grow{flex:1;min-width:0}
+.card-top .grow b{display:block;font-size:16px}
+.card-top .grow span{font-size:13px;color:var(--muted)}
+.card .row-btns{margin-top:14px}
+.empty{color:var(--muted);font-size:14px;padding:22px;text-align:center;border:1px dashed var(--border);border-radius:12px}
+.info{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.35);border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.5}
+.warnbox{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin-top:12px}
+
+.logo{border-radius:50%;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;background:#2a3442}
+.logo img{width:100%;height:100%;object-fit:cover}
+
+/* ---------- auth & forms ---------- */
+.screen{min-height:100dvh;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 28px) 18px calc(env(safe-area-inset-bottom) + 24px);max-width:480px;margin:0 auto}
+.screen.auth{justify-content:center}
+.box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px 22px}
+.box .brand{margin-bottom:24px}
+.box h1{font-size:26px;font-weight:900;letter-spacing:-.01em}
+.lead{color:var(--muted);font-size:14.5px;line-height:1.5;margin-top:6px}
+.push{margin-top:26px;display:flex;flex-direction:column;gap:10px}
 .field{margin-top:16px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.input{width:100%;height:48px;border-radius:10px;border:1.5px solid var(--border);background:var(--surface);padding:0 14px;font-size:15px;outline:none;transition:border-color .15s}
-.input::placeholder{color:#6B8577}
+.field label,.flabel{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.input{width:100%;height:48px;border-radius:10px;border:1px solid var(--border);background:var(--surface2);padding:0 14px;font-size:15px;outline:none;transition:border-color .15s}
+.input::placeholder{color:#64707f}
 .input:focus{border-color:var(--accent)}
+select.input{color-scheme:dark;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
+select.input:invalid{color:#64707f}
+select.input option{background:var(--surface);color:var(--text)}
 .field .msg{display:none;color:var(--danger);font-size:12.5px;margin-top:6px}
 .invalid .input,.input.invalid{border-color:var(--danger)}
 .invalid .msg{display:block}
-.form-error{color:var(--danger);font-size:14px;margin-top:14px;min-height:1px}
-
-.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:10px;font-weight:700;font-size:15px;transition:transform .08s,opacity .15s}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:var(--accent);color:var(--accent-ink)}
-.btn-outline{border:1.5px solid var(--border);color:var(--text)}
-.btn-accent-outline{border:1.5px solid var(--accent);color:var(--accent)}
-.btn-danger{border:1.5px solid rgba(255,107,94,.5);color:var(--danger)}
-.btn+.btn{margin-top:10px}
-.btn-sm{height:36px;width:auto;padding:0 14px;font-size:13px;border-radius:999px}
-.btn svg{width:18px;height:18px}
-
-/* ---------- provinces ---------- */
-.prov{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:var(--radius);background:var(--surface);border:1.5px solid var(--border);font-weight:700;font-size:15px;text-align:left;margin-bottom:10px;transition:border-color .15s}
-.prov:hover,.prov.on{border-color:var(--accent)}
-.prov .pi{width:32px;height:32px;flex:none}
-.prov .chev{margin-left:auto;width:18px;height:18px;color:var(--muted)}
-
-/* ---------- team form ---------- */
-.logo-up{width:104px;height:104px;border-radius:16px;border:1.5px dashed var(--border);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;position:relative}
-.logo-up.invalid{border-color:var(--danger);color:var(--danger)}
+.form-error{color:var(--danger);font-size:14px;margin-top:12px;min-height:1px}
+.ok-msg{color:var(--ok-dot);font-size:14px;margin-top:12px;line-height:1.45}
+.linkbtn{color:var(--accent);font-weight:600;font-size:14px}
+.welcome{justify-content:center;text-align:center}
+.welcome .hero{margin:auto 0;display:flex;flex-direction:column;align-items:center}
+.welcome .hero svg{width:84px;height:84px;color:var(--accent)}
+.welcome .hero h1{font-size:46px;font-weight:900;letter-spacing:.05em;margin-top:16px}
+.welcome .hero p{color:var(--muted);font-size:15.5px;line-height:1.5;max-width:300px;margin-top:10px}
+.logo-up{width:96px;height:96px;border-radius:50%;border:1px dashed var(--border);background:var(--surface2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--muted);cursor:pointer;overflow:hidden;position:relative}
 .logo-up img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.logo-up svg{width:24px;height:24px}
-.player{display:flex;gap:12px;align-items:center;padding:12px;border-radius:var(--radius);background:var(--surface);border:1.5px solid var(--border);margin-bottom:10px;position:relative}
-.player .ph{width:52px;height:52px;border-radius:50%;background:var(--surface2);border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;overflow:hidden;color:var(--muted)}
-.player .ph img{width:100%;height:100%;object-fit:cover}
-.player .ph svg{width:20px;height:20px}
-.player .pf{flex:1;min-width:0}
-.player .pn{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px}
-.player .row{display:flex;gap:8px}
-.player .input{height:40px;font-size:14px;padding:0 10px;min-width:0}
-.player .rm{position:absolute;top:8px;right:10px;color:var(--muted);width:22px;height:22px}
+.logo-up svg{width:22px;height:22px}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper b{font-family:var(--mono);font-size:30px;min-width:46px;text-align:center}
+.stepper .navbtn{width:44px;height:44px}
 
-/* ---------- app shell & nav ---------- */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:#0E251B;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
-.nav .nav-brand,.nav .nav-foot{display:none}
-.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 0 10px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted);position:relative}
-.nav-item svg{width:20px;height:20px}
-.nav-item.on{color:var(--accent)}
-.nav-item.on::before{content:"";position:absolute;top:-1px;left:22%;right:22%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
-.nav-item .dot{position:absolute;top:8px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--danger)}
-
-.topbar{display:flex;align-items:center;gap:10px;margin-bottom:24px}
-.topbar .who{flex:1;min-width:0;text-align:left}
-.topbar .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.topbar .who span{font-size:12px;color:var(--muted)}
-
-.logo{border-radius:50%;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;font-family:var(--cond);font-weight:800;color:#0B1F17;background:var(--accent)}
-.logo img{width:100%;height:100%;object-fit:cover}
-
-/* ---------- calendar ---------- */
-.month{display:flex;align-items:center;justify-content:space-between;margin:22px 0 12px}
-.month b{font-family:var(--cond);font-size:22px;font-weight:700;letter-spacing:.02em}
-.month .arrows{display:flex;gap:6px}
-.icon-btn{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text)}
-.icon-btn:disabled{opacity:.3;cursor:default}
-.icon-btn svg{width:16px;height:16px}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px 6px}
-.cal .wd{text-align:center;font-size:11px;font-weight:600;color:var(--muted);padding-bottom:4px}
-.day{position:relative;aspect-ratio:1;border-radius:9px;background:var(--surface);border:1.5px solid transparent;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
-.day:hover:not(:disabled){border-color:var(--border)}
-.day:disabled{background:transparent;color:#3E5A4D;cursor:default}
-.day.today{color:var(--accent)}
-.day.placed{border:1.5px dashed var(--accent)}
-.day.matched{background:var(--accent);color:var(--accent-ink)}
-.day .cnt{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
-.day.matched .cnt{display:none}
-.day .ball{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--accent-ink)}
-.legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:22px;font-size:12px;color:var(--muted)}
-.legend span{display:flex;align-items:center;gap:6px}
-.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
-
-/* ---------- lists & cards ---------- */
-.card{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:14px}
-.list-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radius);background:var(--surface);border:1.5px solid var(--border);margin-bottom:10px;width:100%;text-align:left}
-.list-row .grow{flex:1;min-width:0}
-.list-row .grow b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.list-row .grow small{color:var(--muted);font-size:12.5px}
-.stars{display:inline-flex;gap:2px;vertical-align:middle}
-.stars svg{width:13px;height:13px}
-.empty{color:var(--muted);font-size:14px;padding:18px;text-align:center;border:1.5px dashed var(--border);border-radius:var(--radius)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
-.stat{background:var(--surface2);border-radius:10px;padding:10px 6px;text-align:center}
-.stat b{display:block;font-family:var(--cond);font-size:24px;font-weight:700}
-.stat span{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
-.row-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.row-actions{align-items:center}
-.row-actions .btn{margin-top:0}
-.pill{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--surface2);color:var(--muted)}
-.pill.win{background:rgba(198,244,50,.15);color:var(--accent)}
-.pill.loss{background:rgba(255,107,94,.15);color:var(--danger)}
-
-/* ---------- sheets ---------- */
-.overlay{position:fixed;inset:0;z-index:50;background:rgba(3,10,7,.66);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
-.sheet{width:100%;max-width:520px;max-height:88dvh;overflow:auto;background:var(--bg);border:1.5px solid var(--border);border-bottom:0;border-radius:22px 22px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);animation:up .22s cubic-bezier(.2,.8,.2,1)}
-.sheet.full{height:100dvh;max-height:100dvh;border-radius:0;display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + 16px)}
-.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.sheet-head h2{flex:1;font-size:20px;font-weight:700}
-.sheet:not(.full) .sheet-head{position:sticky;top:-22px;margin:-22px -20px 6px;padding:22px 20px 10px;background:var(--bg);z-index:2}
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s}
+.sheet{width:100%;max-width:520px;max-height:90dvh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-bottom:0;border-radius:18px 18px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 22px);animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@media (min-width:600px){ .overlay{align-items:center} .sheet{border-radius:18px;border-bottom:1px solid var(--border)} }
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sheet-head h2{flex:1;font-size:19px;font-weight:800}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
 @keyframes fade{from{opacity:0}}
-
-/* chat */
-.msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0 12px}
-.bubble{max-width:78%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.4}
-.bubble.them{background:var(--surface2);align-self:flex-start;border-bottom-left-radius:4px}
-.bubble.me{background:var(--accent);color:var(--accent-ink);align-self:flex-end;border-bottom-right-radius:4px}
-.bubble.sys{align-self:center;background:none;color:var(--muted);font-size:12px;text-align:center}
-.composer{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
-.composer .input{border-radius:999px}
-.composer .send{width:48px;height:48px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:flex;align-items:center;justify-content:center;flex:none}
-.composer .send svg{width:20px;height:20px}
-
-/* result */
-.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin:10px 0}
-.score .side{text-align:center}
-.score .side small{display:block;font-size:12px;color:var(--muted);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stepper{display:flex;align-items:center;justify-content:center;gap:10px}
-.stepper b{font-family:var(--cond);font-size:44px;font-weight:800;min-width:40px;text-align:center}
-.rate{display:flex;gap:8px;justify-content:center;margin:8px 0 4px}
-.rate button svg{width:36px;height:36px}
-.rate.invalid button svg path{stroke:var(--danger)}
-
-/* match animation */
-.match-pop{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 40%,#1c4a33,#0B1F17 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fade .2s}
-.match-pop h1{font-family:var(--cond);font-weight:800;font-size:56px;color:var(--accent);letter-spacing:.03em;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
-.match-pop .vs{display:flex;align-items:center;gap:18px;margin:26px 0 10px}
+.match-pop{position:fixed;inset:0;z-index:60;background:radial-gradient(circle at 50% 38%,#3a0d10,#0b1015 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;animation:fade .2s}
+.match-pop h1{font-size:54px;font-weight:900;letter-spacing:.04em;color:#fff;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.match-pop .vs{display:flex;align-items:center;gap:18px;margin:24px 0 10px}
 .match-pop .vs .logo{border:3px solid var(--accent);animation:pop .6s .1s both cubic-bezier(.2,1.6,.4,1)}
-.match-pop .vs em{font-family:var(--cond);font-style:normal;font-size:28px;font-weight:800;color:var(--muted)}
-.match-pop p{color:var(--muted);max-width:300px}
-.match-pop .acts{width:100%;max-width:320px;margin-top:30px}
+.match-pop .vs em{font-style:normal;font-size:24px;font-weight:900;color:var(--muted)}
+.match-pop p{color:#d1d5db;max-width:320px;line-height:1.5}
+.match-pop .acts{width:100%;max-width:340px;margin-top:28px;display:flex;flex-direction:column;gap:10px}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 .confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:61;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
-
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:var(--text);color:var(--bg);font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;z-index:80;animation:up .2s;white-space:nowrap}
-.toast.error{background:var(--danger);color:#fff;white-space:normal;width:max-content;max-width:calc(100vw - 32px);border-radius:14px;text-align:center;line-height:1.35;cursor:pointer}
-
-.players-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
-.players-grid div{text-align:center;font-size:12px;color:var(--muted);min-width:0}
-.players-grid .logo{margin:0 auto 6px}
-.players-grid span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-/* ---------- tablet / desktop ---------- */
-@media (min-width:600px){
-  .screen.auth{justify-content:center}
-  .screen.auth .box{background:var(--surface);border:1.5px solid var(--border);border-radius:20px;padding:32px}
-  .screen.auth .push{margin-top:32px}
-  .players-wrap{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
-  .overlay{align-items:center}
-  .sheet{border-radius:22px;border-bottom:1.5px solid var(--border)}
-  .sheet.full{height:min(760px,92dvh);max-height:92dvh;border-radius:22px;padding-top:22px}
-}
-@media (min-width:600px) and (max-width:899px){
-  .screen.with-nav{max-width:720px}
-}
-@media (min-width:900px){
-  .nav{top:0;right:auto;width:248px;flex-direction:column;border-top:0;border-right:1px solid var(--border);padding:28px 16px}
-  .nav .nav-brand{display:flex;margin:0 8px 28px}
-  .nav .nav-foot{display:block;margin-top:auto}
-  .nav-item{flex:none;flex-direction:row;gap:12px;padding:12px 14px;border-radius:10px;font-size:13px}
-  .nav-item:hover{background:var(--surface)}
-  .nav-item.on{background:var(--surface)}
-  .nav-item.on::before{top:10px;bottom:10px;left:0;right:auto;width:3px;height:auto;border-radius:0 3px 3px 0}
-  .nav-item .dot{top:14px;left:34px}
-  .screen.with-nav{max-width:none;margin:0 0 0 248px;padding:40px 48px 48px}
-  .with-nav .inner{max-width:1080px}
-  .with-nav .topbar .tb-logout{display:none}
-  .two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start}
-  .day{font-size:16px}
-  .toast{bottom:32px;left:calc(50% + 124px)}
-  .screen.team-edit{max-width:760px}
-}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:#f3f4f6;color:#0b1015;font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px;z-index:80;animation:up .2s;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.error{background:var(--danger);color:#fff;white-space:normal;border-radius:14px;text-align:center;line-height:1.35;cursor:pointer}
+@media (min-width:900px){ .toast{bottom:32px} }
 .busy{position:fixed;top:0;left:0;right:0;height:3px;z-index:90;background:linear-gradient(90deg,transparent,var(--accent),transparent) no-repeat;background-size:40% 100%;animation:load 1s linear infinite}
 .busy::after{content:"";position:fixed;inset:0}
 @keyframes load{from{background-position:-60% 0}to{background-position:160% 0}}
-.info{color:var(--accent);font-size:14px;margin-top:14px;line-height:1.4}
-.bubble .time{display:block;font-size:10.5px;opacity:.6;margin-top:3px}
-.day .req{position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:#FFB84D}
-.day.matched .req{display:none}
-.pill.wait{background:rgba(255,184,77,.15);color:#FFB84D}
-.setup ol{margin:16px 0 0 20px;line-height:1.75;color:var(--muted);font-size:14px}
-.setup code{background:var(--surface2);color:var(--text);padding:2px 6px;border-radius:6px;font-size:13px}
-.link{color:var(--accent);font-weight:600;font-size:14px;text-decoration:none;background:none;padding:0}
-.link-row{margin-top:12px;text-align:right}
-select.input{color-scheme:dark;font-family:var(--body);font-size:15px;font-weight:500;color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 21px,calc(100% - 13px) 21px;background-size:5px 5px;background-repeat:no-repeat;padding-right:34px}
-select.input:invalid,select.input option[value=""]{color:#6B8577}
-select.input option{background:var(--surface);color:var(--text);font-family:var(--body);font-size:15px}
-textarea.input{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-height:1.4}
+
+/* ---------- admin page (reused) ---------- */
+.adm h1{font-size:28px;font-weight:900}
+.label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:22px 0 10px}
 .hint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.4}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
-.chip{height:34px;padding:0 14px;border-radius:999px;border:1.5px solid var(--border);font-size:13px;font-weight:600;color:var(--muted)}
-.chip.on{border-color:var(--accent);color:var(--accent);background:rgba(198,244,50,.08)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:8px}
-.meta a{color:var(--accent);text-decoration:none;font-weight:600}
-.badges{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.badges.center{justify-content:center}
-.badge{font-size:10.5px;font-weight:700;letter-spacing:.04em;padding:3px 8px;border-radius:999px;background:rgba(198,244,50,.12);color:var(--accent)}
-.badge.warn{background:rgba(255,107,94,.15);color:var(--danger)}
-.badge.lvl{background:var(--surface2);color:var(--text)}
-.note{font-size:14px;line-height:1.45;margin-top:8px;color:var(--text)}
-.banner{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:var(--radius);background:rgba(198,244,50,.08);border:1.5px solid rgba(198,244,50,.3);margin:14px 0 4px;font-size:13.5px;line-height:1.4}
-.banner .grow{flex:1}
-.leaders{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.leader{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;min-width:0}
-.leader small{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.leader .who{display:flex;align-items:center;gap:8px;margin-top:8px;min-width:0}
-.leader .who b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.leader .val{font-family:var(--cond);font-size:26px;font-weight:800;color:var(--accent);margin-top:4px}
-.section-gap{height:8px}
-.pill.fp{background:rgba(198,244,50,.15);color:var(--accent)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 12px}
+.chip{height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--border);font-size:13px;font-weight:600;color:var(--muted)}
+.chip.on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.badge{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
 .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 @media (min-width:700px){ .kpis{grid-template-columns:repeat(4,1fr)} }
-.kpi{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px 14px;min-width:0}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;min-width:0}
 .kpi small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.kpi b{display:block;font-family:var(--cond);font-size:30px;font-weight:800;margin-top:4px;color:var(--text)}
+.kpi b{display:block;font-size:28px;font-weight:900;margin-top:4px}
 .kpi span{font-size:12px;color:var(--muted)}
-.chart{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px 14px 10px}
+.chart{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 14px 10px}
 .chart h3{font-size:14px;font-weight:700;margin-bottom:2px}
 .chart .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
 .vbars{display:flex;align-items:flex-end;gap:2px;height:160px;border-bottom:1px solid var(--border);padding-top:18px}
 .vbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;min-width:0}
-.vbar i{display:block;width:70%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0;min-height:0}
+.vbar i{display:block;width:70%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0}
 .vbar.zero i{background:var(--border);height:2px!important;border-radius:1px}
-.vbar .v{position:absolute;font-size:11px;font-weight:700;color:var(--text);transform:translateY(-16px)}
-.vbar:hover i{filter:brightness(1.15)}
+.vbar .v{position:absolute;font-size:11px;font-weight:700;transform:translateY(-16px)}
 .vbar[data-tip]:hover::after,.hbar[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);font-size:12px;font-weight:600;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
 .vlabels{display:flex;gap:2px;margin-top:6px}
 .vlabels span{flex:1;text-align:center;font-size:10.5px;color:var(--muted);min-width:0;overflow:hidden;white-space:nowrap}
 .hbars{display:flex;flex-direction:column;gap:8px}
 .hbar{display:grid;grid-template-columns:118px 1fr 34px;align-items:center;gap:8px;position:relative;font-size:12.5px}
 .hbar .l{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hbar .track{height:14px;background:transparent;border-radius:4px;position:relative}
+.hbar .track{height:14px;position:relative}
 .hbar .track i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:0 4px 4px 0}
 .hbar .n{text-align:right;font-weight:700}
 .admin-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
@@ -297,24 +254,8 @@ textarea.input{height:auto;min-height:84px;padding:12px 14px;resize:vertical;lin
 .atable th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--border)}
 .atable td{padding:8px;border-bottom:1px solid var(--border)}
 .atable tr:last-child td{border-bottom:0}
-.atable a{color:var(--accent);text-decoration:none;font-weight:600}
 .atable td.num,.atable th.num{text-align:right;font-variant-numeric:tabular-nums}
-.scorer{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
-.scorer:last-child{border-bottom:0}
-.scorer .nm{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.scorer .stepper b{font-size:22px;min-width:26px}
-.scorer .icon-btn{width:32px;height:32px}
-.scorer .icon-btn:disabled{opacity:.3}
-.top-scorer{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);background:var(--surface);border:1.5px solid var(--border);margin-bottom:8px}
-.top-scorer .rank{width:18px;color:var(--muted);font-weight:700}
-.top-scorer .grow{flex:1;min-width:0}
-.top-scorer .grow b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top-scorer .grow small{color:var(--muted);font-size:12px}
-.top-scorer .g{font-family:var(--cond);font-size:24px;font-weight:800;color:var(--accent)}
-.players-grid .goals{color:var(--accent);font-weight:700}
-.danger-zone{margin-top:28px;padding-top:18px;border-top:1px solid var(--border)}
-.nav-item .cnt-dot{position:absolute;top:6px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#FFB84D;color:#0B1F17;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;letter-spacing:0}
-@media (min-width:900px){ .nav-item .cnt-dot{top:12px;left:32px} }
+.atable a{color:var(--accent);text-decoration:none;font-weight:600}
 </style>
 </head>
 <body>
@@ -324,53 +265,50 @@ textarea.input{height:auto;min-height:84px;padding:12px 14px;resize:vertical;lin
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-/* Read the URL before Supabase tidies it up: password reset links and shared links. */
+/* Read the URL before Supabase tidies it up: password reset links and shared links (#d=YYYY-MM-DD). */
 const BOOT_HASH = location.hash;
 const RECOVERY = /type=recovery/.test(BOOT_HASH);
 const LINK_ERROR = (BOOT_HASH.match(/error_description=([^&]+)/) || [])[1];
-let DEEP = (() => { const m = BOOT_HASH.match(/^#(team|call)=([0-9a-f-]{36})$/); return m ? {kind:m[1], id:m[2]} : null })();
+const DEEP_DAY = (BOOT_HASH.match(/^#d=(\d{4}-\d{2}-\d{2})$/) || [])[1];
 
 /* ================= icons ================= */
 const I = {
   mark:'<svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-width="3"/><path d="M3 20h34" stroke="currentColor" stroke-width="3"/><circle cx="20" cy="20" r="5.5" fill="currentColor"/></svg>',
   cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-  mega:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
-  chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
-  trophy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg>',
-  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
-  chev:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
-  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
-  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
-  minus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
-  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>',
-  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>',
+  list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
   chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
-  pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>',
+  logout:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></svg>',
+  left:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>',
+  right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  minus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12h14"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>',
 };
-const star = (on, big) => `<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="${on?'#C6F432':'none'}" stroke="${on?'#C6F432':'#4C6B5C'}" stroke-width="${big?1.6:2}" stroke-linejoin="round"/></svg>`;
-const stars = r => `<span class="stars">${[1,2,3,4,5].map(i=>star(i<=Math.round(r||0))).join('')}</span>`;
 
 /* ================= reference data ================= */
 const PROVINCES = [
-  {id:'oost-vlaanderen', name:'Oost-Vlaanderen', pts:'20,30 170,20 190,90 150,180 30,170 10,80'},
-  {id:'west-vlaanderen', name:'West-Vlaanderen', pts:'20,40 150,20 180,90 150,180 40,170 10,100'},
-  {id:'vlaams-brabant',  name:'Vlaams-Brabant',  pts:'30,40 170,30 180,120 120,180 20,150'},
-  {id:'antwerpen',       name:'Antwerpen',       pts:'20,20 180,30 170,170 40,180 10,90'},
-  {id:'limburg',         name:'Limburg',         pts:'40,20 170,40 190,120 150,190 30,170 20,70'},
+  {id:'oost-vlaanderen', name:'Oost-Vlaanderen'}, {id:'west-vlaanderen', name:'West-Vlaanderen'},
+  {id:'vlaams-brabant', name:'Vlaams-Brabant'}, {id:'antwerpen', name:'Antwerpen'}, {id:'limburg', name:'Limburg'},
 ];
-const provIcon = p => `<svg class="pi" viewBox="0 0 200 200"><polygon points="${p.pts}" fill="rgba(198,244,50,.14)" stroke="#C6F432" stroke-width="12" stroke-linejoin="round"/></svg>`;
-const prov = id => PROVINCES.find(p => p.id === id) || {name:''};
+const prov = id => PROVINCES.find(p => p.id === id) || {name: id || ''};
 const LEVELS = [
-  ['recreational','Recreational'], ['provincial-4','4th Provincial'], ['provincial-3','3rd Provincial'],
-  ['provincial-2','2nd Provincial'], ['provincial-1','1st Provincial'], ['national','National'],
+  ['recreational','Recreatief'], ['provincial-4','4e Provinciaal'], ['provincial-3','3e Provinciaal'],
+  ['provincial-2','2e Provinciaal'], ['provincial-1','1e Provinciaal'], ['national','Nationaal'],
 ];
 const levelName = l => (LEVELS.find(x => x[0] === l) || [,''])[1];
-const TCOLS = 'id,name,logo_url,province,level,hall_address,lat,lng';
+const DURATIONS = [[60,'1u'],[90,'1u30'],[120,'2u']];
+const durName = m => (DURATIONS.find(d => d[0] === +m) || [,'1u'])[1];
+const SLOT_TIMES = (() => { const t = []; for(let h = 9; h <= 23; h++){ t.push(`${String(h).padStart(2,'0')}:00`, `${String(h).padStart(2,'0')}:30`) } return t })();
+const TCOLS = 'id,name,logo_url,level,player_count,province';
 
 /* ================= backend ================= */
 const CFG = window.FAIRPLAY_CONFIG || {};
+const VENUE = CFG.venueName || 'Circus Arena';
+const DEFAULT_PROVINCE = CFG.province || 'oost-vlaanderen';
 const configured = !!(CFG.url && CFG.anonKey && !/YOUR-/.test(CFG.url + CFG.anonKey) && window.supabase);
 const sb = configured ? window.supabase.createClient(CFG.url, CFG.anonKey) : null;
 
@@ -381,14 +319,14 @@ async function q(promise){            // unwrap a Supabase response, throw on er
 }
 function niceErr(e){
   const m = (e && (e.message || e.error_description)) || String(e);
-  if(/Invalid login credentials/i.test(m)) return 'Wrong email or password.';
-  if(/Email not confirmed/i.test(m)) return 'Confirm your email first — check your inbox.';
-  if(/already registered/i.test(m)) return 'There is already an account with this email.';
-  if(/teams_unique_name/.test(m)) return 'A team with this name already exists in this province.';
-  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No connection to the server. Check your internet.';
-  if(/email rate limit/i.test(m)) return 'Too many emails sent right now (Supabase email limit). Try again in an hour.';
-  if(/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a few minutes and try again.';
-  if(/should be different from the old/i.test(m)) return 'Choose a password that is different from your old one.';
+  if(/Invalid login credentials/i.test(m)) return 'Verkeerd e-mailadres of wachtwoord.';
+  if(/Email not confirmed/i.test(m)) return 'Bevestig eerst je e-mailadres — kijk in je mailbox.';
+  if(/already registered/i.test(m)) return 'Er bestaat al een account met dit e-mailadres.';
+  if(/teams_unique_name/.test(m)) return 'Er bestaat al een team met deze naam.';
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'Geen verbinding met de server. Controleer je internet.';
+  if(/email rate limit/i.test(m)) return 'Te veel e-mails verstuurd (limiet van Supabase). Probeer het over een uur opnieuw.';
+  if(/rate limit|too many/i.test(m)) return 'Te veel pogingen. Wacht een paar minuten.';
+  if(/should be different from the old/i.test(m)) return 'Kies een ander wachtwoord dan je oude.';
   return m;
 }
 
@@ -397,24 +335,22 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const pad = n => String(n).padStart(2,'0');
 const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const todayIso = () => iso(new Date());
+const addDays = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d) };
 const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d) };
-const nice = (s, opts={weekday:'long',day:'numeric',month:'long'}) => parse(s).toLocaleDateString('en-GB', opts);
+const nice = (s, opts={weekday:'long',day:'numeric',month:'long'}) => parse(s).toLocaleDateString('nl-BE', opts);
 const short = s => nice(s,{weekday:'short',day:'numeric',month:'short'});
-const clock = ts => new Date(ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
 const hhmm = t => t ? String(t).slice(0,5) : '';
+const nowHHMM = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}` };
 const initials = n => String(n||'?').split(/\s+/).filter(w=>w && /[\p{L}\d]/u.test(w[0])).slice(0,2).map(w=>w[0]).join('').toUpperCase() || '?';
 const appUrl = () => location.href.split('#')[0];
 const mapsLink = v => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v)}" target="_blank" rel="noopener">${esc(v)}</a>`;
-
+const topbar = () => '';
 function logo(t, size=40){
   if(!t) t = {name:'?'};
   return t.logo_url ? `<span class="logo" style="width:${size}px;height:${size}px"><img src="${esc(t.logo_url)}" alt="" loading="lazy"></span>`
-                    : `<span class="logo" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.38)}px">${esc(initials(t.name))}</span>`;
+                    : `<span class="logo" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px">${esc(initials(t.name))}</span>`;
 }
-function avatar(p, size=44){
-  return p.photo_url ? `<span class="logo" style="width:${size}px;height:${size}px"><img src="${esc(p.photo_url)}" alt="" loading="lazy"></span>`
-                     : `<span class="logo" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.36)}px;background:var(--surface2);color:var(--muted)">${esc(initials(p.first_name+' '+p.last_name))}</span>`;
-}
+const teamLine = t => [t?.player_count ? `${t.player_count} spelers` : '', levelName(t?.level)].filter(Boolean).join(' · ');
 function readImg(file, size=240){
   return new Promise((res,rej)=>{
     const fr = new FileReader();
@@ -450,28 +386,6 @@ async function run(fn){
   finally{ busy(false) }
 }
 function vibrate(p){ try{ navigator.vibrate?.(p) }catch(e){} }
-
-/* distance between two teams' halls, in km (null when unknown) */
-function km(a, b){
-  if(!a || !b || a.lat == null || b.lat == null || a.lng == null || b.lng == null) return null;
-  const r = Math.PI/180, dLat = (b.lat-a.lat)*r, dLng = (b.lng-a.lng)*r;
-  const h = Math.sin(dLat/2)**2 + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dLng/2)**2;
-  return 6371 * 2 * Math.asin(Math.sqrt(h));
-}
-const kmLabel = t => { const d = km(st.team, t); return d == null ? '' : d < 1 ? '< 1 km' : `${Math.round(d)} km` };
-async function geocode(address){
-  try{
-    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=be&q=' + encodeURIComponent(address));
-    const j = await r.json();
-    return j[0] ? {lat:+j[0].lat, lng:+j[0].lon} : null;
-  }catch(e){ return null }
-}
-
-/* season = 1 September – 31 August */
-function season(){
-  const d = new Date(), y = d.getMonth() >= 8 ? d.getFullYear() : d.getFullYear() - 1;
-  return {from:`${y}-09-01`, to:`${y+1}-08-31`, label:`${y}–${String(y+1).slice(2)}`};
-}
 
 /* ================= notifications ================= */
 const notifSupported = () => 'Notification' in window;
@@ -511,180 +425,65 @@ async function removePush(){
     if(sub){ await sb.rpc('remove_push_subscription', {p_endpoint:sub.endpoint}); await sub.unsubscribe() }
   }catch(e){}
 }
-
-function updateTitle(){
-  const n = st?.team ? unreadCount() + incoming().length : 0;
-  document.title = (n ? `(${n}) ` : '') + 'Fair Play';
-}
+function updateTitle(){ document.title = 'Fair Play' }
 
 /* ================= state ================= */
 const now = new Date();
-let ui = { screen:'welcome', tab:'calendar', y:now.getFullYear(), m:now.getMonth(), sheet:null, err:'', info:'', level:'all' };
-let st;               // everything loaded from the database
-function resetState(){
-  let province = null; try{ province = localStorage.getItem('fairplay.province') }catch(e){}
-  st = { user:null, team:null, province, matches:[], rated:new Map(), myAvail:new Set(), monthAvail:{},
-         teams:{}, stats:{}, convos:[], thread:null, ranking:null, teamPage:null, calls:null, season:null, isAdmin:false, admin:null };
-}
+let ui = { screen:'welcome', tab:'planning', y:now.getFullYear(), m:now.getMonth(), date:todayIso(), dur:60, time:null,
+           showMonth:false, sheet:null, err:'', info:'', adminMonths:12 };
+let st;
+function resetState(){ st = { user:null, team:null, matches:[], calls:[], isAdmin:false, admin:null } }
 resetState();
-let draft = null, res = null, cform = null, channel = null;
-
+let draft = null, channel = null;
 const me = () => st.team?.id;
 const other = m => m.challenger === me() ? m.o : m.c;
-const otherId = m => m.challenger === me() ? m.opponent : m.challenger;
-const BOOKED = ['accepted','result_pending'];
+const BOOKED = ['accepted','result_pending','played'];
 const myMatchOn = day => st.matches.find(m => m.day === day && BOOKED.includes(m.status));
-const pendingWith = (day, tid) => st.matches.find(m => m.day === day && m.status === 'pending' && (m.challenger === tid || m.opponent === tid));
-// a pending request I still have to answer / one where I am waiting for the other team
-const needsMyAnswer = m => m.status==='pending' && (m.suggested ? m.confirmed_by !== me() : m.opponent === me());
-const waitingForThem = m => m.status==='pending' && (m.suggested ? m.confirmed_by === me() : m.challenger === me());
-const incoming = () => st.matches.filter(m => needsMyAnswer(m) && m.day>=todayIso());
-const unreadCount = () => st.convos.filter(c => c.unread).length;
-const levelIdx = l => LEVELS.findIndex(x => x[0] === l);
-// "near" = same level, one higher or one lower
-const levelOk = t => ui.level === 'all' || !st.team.level || !t?.level || Math.abs(levelIdx(t.level) - levelIdx(st.team.level)) <= 1;
-function levelHint(t){
-  if(!st.team.level || !t?.level || t.id === me()) return '';
-  const d = levelIdx(t.level) - levelIdx(st.team.level);
-  return d === 0 ? 'Same level' : d === 1 ? '1 level higher' : d === -1 ? '1 level lower' : d > 0 ? `${d} levels higher` : `${-d} levels lower`;
-}
-function remember(...teams){ teams.flat().forEach(t => { if(t?.id) st.teams[t.id] = {...st.teams[t.id], ...t} }) }
-
-function badges(s, opts={}){
-  s = s || {};
-  const b = [];
-  if(s.rating >= 4.5 && s.rating_count >= 3) b.push(['★ Fair play','']);
-  if(s.played >= 10 && !s.no_shows && !s.late_cancels) b.push(['✓ Reliable','']);
-  if(s.played >= 25) b.push(['Veteran','']);
-  if(s.no_shows) b.push([`⚠ ${s.no_shows} no-show${s.no_shows>1?'s':''}`,'warn']);
-  if(opts.level) b.unshift([levelName(opts.level) + (opts.hint ? ' · ' + opts.hint : ''),'lvl']);
-  return b.length ? `<div class="badges ${opts.center?'center':''}">${b.map(([l,c])=>`<span class="badge ${c}">${esc(l)}</span>`).join('')}</div>` : '';
-}
+const openCalls = day => st.calls.filter(c => c.day === day && c.status === 'open');
 
 /* ================= loading ================= */
 async function loadTeam(){
-  st.team = await q(sb.from('teams').select('*, players(*)').eq('owner', st.user.id).maybeSingle());
-  if(st.team){
-    st.team.players.sort((a,b)=>a.position-b.position);
-    st.province = st.team.province;
-    remember(st.team);
-  }
-}
-async function loadStats(ids){
-  ids = [...new Set(ids)].filter(Boolean);
-  if(!ids.length) return;
-  const rows = await q(sb.from('team_stats').select('*').in('team_id', ids));
-  rows.forEach(r => st.stats[r.team_id] = r);
+  st.team = await q(sb.from('teams').select('*').eq('owner', st.user.id).maybeSingle());
 }
 async function loadMatches(){
   const id = me();
   st.matches = await q(sb.from('matches')
-    .select(`*, c:teams!matches_challenger_fkey(${TCOLS}), o:teams!matches_opponent_fkey(${TCOLS})`)
-    .or(`challenger.eq.${id},opponent.eq.${id}`).order('day'));
-  st.matches.forEach(m => remember(m.c, m.o));
-  const r = await q(sb.from('ratings').select('match_id,stars').eq('rater', id));
-  st.rated = new Map(r.map(x => [x.match_id, x.stars]));
-  await loadStats(st.matches.map(otherId));
-}
-async function loadMonth(){
-  const start = iso(new Date(ui.y, ui.m, 1)), end = iso(new Date(ui.y, ui.m+1, 0));
-  const rows = await q(sb.from('availability').select(`team_id, day, team:teams!inner(${TCOLS})`)
-    .eq('team.province', st.team.province).gte('day', start).lte('day', end));
-  st.monthAvail = {}; st.myAvail = new Set();
-  for(const a of rows){
-    if(a.team_id === me()) st.myAvail.add(a.day);
-    else { (st.monthAvail[a.day] ||= []).push(a.team); remember(a.team) }
-  }
-  await loadStats(rows.map(a => a.team_id));
-}
-async function loadChats(){
-  const id = me();
-  const rows = await q(sb.from('messages').select('id,sender,recipient,body,created_at,read_at')
-    .or(`sender.eq.${id},recipient.eq.${id}`).order('created_at', {ascending:false}).limit(500));
-  const by = new Map();
-  for(const m of rows){
-    const o = m.sender === id ? m.recipient : m.sender;
-    if(!by.has(o)) by.set(o, {id:o, last:m, unread:false});
-    if(m.recipient === id && !m.read_at) by.get(o).unread = true;
-  }
-  st.convos = [...by.values()];
-  const missing = st.convos.map(c => c.id).filter(x => !st.teams[x]);
-  if(missing.length) remember(await q(sb.from('teams').select(TCOLS).in('id', missing)));
+    .select(`*, c:teams!matches_challenger_fkey(${TCOLS}), o:teams!matches_opponent_fkey(${TCOLS}), call:calls!matches_call_id_fkey(duration_minutes)`)
+    .or(`challenger.eq.${id},opponent.eq.${id}`).order('day').order('kickoff'));
 }
 async function loadCalls(){
-  const rows = await q(sb.from('calls').select(`*, team:teams!inner(${TCOLS})`)
-    .eq('team.province', st.team.province).eq('status', 'open').gte('day', todayIso()).order('day'));
-  rows.forEach(c => remember(c.team));
-  st.calls = rows;
-  await loadStats(rows.map(c => c.team_id));
+  st.calls = await q(sb.from('calls').select(`id, team_id, day, kickoff, duration_minutes, status, team:teams!inner(${TCOLS})`)
+    .eq('status', 'open').eq('team.province', st.team.province)
+    .gte('day', todayIso()).lte('day', addDays(todayIso(), 120)).order('day').order('kickoff'));
 }
-async function loadAll(){
-  await Promise.all([loadMatches(), loadMonth(), loadChats(), loadStats([me()]), loadCalls()]);
-}
-async function loadAdmin(){
-  st.admin = await q(sb.rpc('admin_stats', {p_months: ui.adminMonths || 12}));
-}
-async function loadRanking(){
-  const teams = await q(sb.from('teams').select(TCOLS).eq('province', st.team.province));
-  remember(teams);
-  await loadStats(teams.map(t => t.id));
-  st.ranking = teams.map(t => t.id).filter(id => !st.stats[id]?.hidden);   // admin teams stay off the leaderboards
-  const s = season();
-  [st.season, st.scorers] = await Promise.all([
-    q(sb.rpc('season_stats', {p_province: st.team.province, p_from: s.from, p_to: s.to})),
-    q(sb.rpc('season_scorers', {p_province: st.team.province, p_from: s.from, p_to: s.to, p_limit: 10}))]);
-}
+async function loadAll(){ await Promise.all([loadMatches(), loadCalls()]) }
+async function loadAdmin(){ st.admin = await q(sb.rpc('admin_stats', {p_months: ui.adminMonths || 12})) }
 
+let reloadT;
 function subscribe(){
   if(channel) sb.removeChannel(channel);
   const id = me();
+  const soon = () => { clearTimeout(reloadT); reloadT = setTimeout(() => run(async()=>{ await loadAll(); refresh() }), 300) };
   channel = sb.channel('fairplay-' + id)
-    .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages', filter:`recipient=eq.${id}`}, p => onMessage(p.new))
+    .on('postgres_changes', {event:'*', schema:'public', table:'calls'}, soon)
     .on('postgres_changes', {event:'*', schema:'public', table:'matches', filter:`opponent=eq.${id}`}, p => onMatch(p))
     .on('postgres_changes', {event:'*', schema:'public', table:'matches', filter:`challenger=eq.${id}`}, p => onMatch(p))
     .subscribe();
 }
-async function onMessage(msg){
-  const open = ui.sheet?.type === 'chat' && ui.sheet.id === msg.sender && st.thread;
-  if(open){
-    if(!st.thread.msgs.some(x => x.id === msg.id)) st.thread.msgs.push(msg);
-    sb.rpc('mark_read', {p_from: msg.sender});
-  }
-  await loadChats().catch(()=>{});
-  if(open) st.convos.forEach(c => { if(c.id === msg.sender) c.unread = false });
-  const from = st.teams[msg.sender]?.name || 'A team';
-  if(!open) toast(`New message from ${from}`);
-  notify(from, msg.body, 'chat-' + msg.sender);
-  refresh();
-}
 async function onMatch(p){
   const before = st.matches.find(m => m.id === p.new?.id);
-  await Promise.all([loadMatches(), loadMonth()]).catch(()=>{});
-  if(ui.tab === 'calls') await loadCalls().catch(()=>{});
-  const after = st.matches.find(m => m.id === p.new?.id);
-  if(after){
-    const o = other(after)?.name || 'A team', mine = after.challenger === me();
-    let msg = null;
-    const pairedSameDay = st.matches.find(x => x.suggested && x.status === 'pending' && x.day === after.day);
-    if(p.eventType === 'INSERT' && after.suggested){
-      msg = `The team you wanted to play chose another opponent — but ${o} is also still looking for ${short(after.day)}. Fair Play paired you!`;
-      vibrate([120,60,120]);
+  await loadAll().catch(()=>{});
+  const m = st.matches.find(x => x.id === p.new?.id);
+  if(m){
+    const o = other(m)?.name || 'Een team';
+    // our search was confirmed by another team
+    if(p.eventType === 'INSERT' && m.status === 'accepted' && m.challenger === me()){
+      celebrate(m); notify('✅ Bevestigd! Jullie spelen', `${o} heeft bevestigd: ${short(m.day)} om ${hhmm(m.kickoff)}`, 'match-' + m.id); vibrate([120,60,120]);
     }
-    else if(p.eventType === 'INSERT' && !mine){
-      msg = after.call_id ? `${o} responded to your open call for ${short(after.day)}` : `${o} challenged you for ${short(after.day)}`;
-      vibrate([120,60,120]);
+    else if(before && before.status === 'accepted' && m.status === 'cancelled' && m.cancelled_by !== me()){
+      toast(`${o} heeft de wedstrijd van ${short(m.day)} geannuleerd`, true);
+      notify('❌ Wedstrijd geannuleerd', `${o} heeft de wedstrijd van ${short(m.day)} geannuleerd`, 'match-' + m.id);
     }
-    else if(before?.status === 'pending' && after.status === 'pending' && after.suggested && after.confirmed_by && after.confirmed_by !== me())
-      msg = `${o} accepted the Fair Play match for ${short(after.day)} — your turn!`;
-    else if(before?.status === 'pending' && after.status === 'accepted' && (mine || after.suggested)){ celebrate(after); msg = `It's a match — friendly with ${o} on ${short(after.day)}!` }
-    else if(before?.status === 'pending' && after.status === 'declined' && pairedSameDay) msg = null;   // the pairing message says it all
-    else if(before?.status === 'pending' && after.status === 'declined' && (mine || after.suggested)) msg = `${o} declined ${after.suggested ? 'the Fair Play match' : 'your request'}`;
-    else if(before && before.status !== 'cancelled' && after.status === 'cancelled' && after.cancelled_by !== me() && before.status !== 'pending') msg = `${o} cancelled the friendly on ${short(after.day)}`;
-    else if(before?.status === 'accepted' && after.status === 'result_pending' && after.result_by !== me()) msg = `${o} entered the score — please confirm it`;
-    else if(before?.status === 'result_pending' && after.status === 'accepted' && before.result_by === me()) msg = `${o} disputed the score you entered`;
-    else if(before?.status === 'result_pending' && after.status === 'played' && before.result_by === me()) msg = `${o} confirmed the score`;
-    else if(after.status === 'no_show' && after.no_show === me() && before?.status !== 'no_show') msg = `${o} reported that your team did not show up`;
-    if(msg){ toast(msg); notify('Fair Play', msg, 'match-' + after.id) }
   }
   refresh();
 }
@@ -696,33 +495,23 @@ async function route(){
   if(!st.user){ ui.screen = 'welcome'; return render() }
   await run(async () => {
     await loadTeam();
-    if(!st.team){
-      if(!st.province) ui.screen = 'province';
-      else { newDraft(); ui.screen = 'team' }
-      return;
-    }
+    if(!st.team){ newDraft(); ui.screen = 'team'; return }
     await loadAll();
     st.isAdmin = await sb.rpc('is_admin').then(r => r.data === true, () => false);
-    savePush();   // no await: never block the start of the app
+    savePush();
     subscribe();
     ui.screen = 'app';
   });
-  if(!['app','province','team'].includes(ui.screen)) ui.screen = 'welcome';
+  if(!['app','team'].includes(ui.screen)) ui.screen = 'welcome';
+  if(ui.screen === 'app' && DEEP_DAY && DEEP_DAY >= todayIso()){ pickDay(DEEP_DAY); history.replaceState(null, '', appUrl()) }
   render();
-  if(ui.screen === 'app' && DEEP){
-    const d = DEEP; DEEP = null;
-    history.replaceState(null, '', appUrl());
-    if(d.kind === 'team') A.teamPage(d.id);
-    if(d.kind === 'call') A.tab('calls');
-  }
 }
 function newDraft(){
   const t = st.team;
-  draft = t ? {name:t.name, logo:t.logo_url, level:t.level||'', hall:t.hall_address||'',
-               players:t.players.map(p=>({first:p.first_name, last:p.last_name, photo:p.photo_url}))}
-            : {name:'', logo:null, level:'', hall:'', players:Array.from({length:8},()=>({first:'',last:'',photo:null}))};
-  while(draft.players.length < 8) draft.players.push({first:'',last:'',photo:null});
+  draft = t ? {name:t.name, logo:t.logo_url, level:t.level || '', count:t.player_count || 8}
+            : {name:'', logo:null, level:'', count:8};
 }
+function pickDay(d){ ui.date = d; const x = parse(d); ui.y = x.getFullYear(); ui.m = x.getMonth(); ui.time = null }
 
 /* ================= screens ================= */
 const brand = `<div class="brand">${I.mark}FAIR PLAY</div>`;
@@ -733,235 +522,236 @@ const field = (id,label,type,ph,msg,ac) => `
 
 const S = {
 setup: () => `
-  <div class="screen auth setup"><div class="box">${brand}
-    <h1>Connect the database</h1>
-    <p class="lead">This copy of Fair Play is not connected to a Supabase project yet.</p>
-    <ol><li>Create a free project on <b>supabase.com</b></li>
-      <li>Run <code>supabase/schema.sql</code> in the SQL Editor</li>
-      <li>Paste the project URL and publishable key into <code>config.js</code></li>
-      <li>Reload this page</li></ol>
+  <div class="screen auth"><div class="box">${brand}
+    <h1>Database koppelen</h1>
+    <p class="lead">Deze versie van Fair Play is nog niet verbonden met Supabase. Vul de project-URL en de publishable key in <b>config.js</b> in en herlaad de pagina.</p>
   </div></div>`,
 
 welcome: () => `
   <div class="screen welcome">
     <div class="hero">${I.mark}<h1>FAIR PLAY</h1>
-      <p>Official match cancelled? Find a team nearby and play a friendly instead.</p></div>
-    <button class="btn btn-primary" data-act="go" data-arg="login">Get started</button>
+      <p>Wedstrijd afgelast of geen tegenstander? Zoek er één bij ${esc(VENUE)} en speel toch.</p></div>
+    <button class="btn btn-red btn-big btn-block" data-act="go" data-arg="login">Aan de slag</button>
   </div>`,
 
 login: () => `
   <form class="screen auth" data-form="login" novalidate><div class="box">
-    ${brand}<h1>Welcome back</h1><p class="lead">Log in to find a match near you.</p>
-    ${field('email','Email','email','you@example.com','Enter your email','email')}
-    ${field('pw','Password','password','Enter your password','Enter your password','current-password')}
-    <div class="link-row"><button type="button" class="link" data-act="go" data-arg="forgot">Forgot password?</button></div>
-    <div class="info">${esc(ui.info)}</div>
+    ${brand}<h1>Welkom terug</h1><p class="lead">Log in om een tegenstander te zoeken.</p>
+    ${field('email','E-mailadres','email','jij@voorbeeld.be','Vul je e-mailadres in','email')}
+    ${field('pw','Wachtwoord','password','Je wachtwoord','Vul je wachtwoord in','current-password')}
+    <div style="text-align:right;margin-top:12px"><button type="button" class="linkbtn" data-act="go" data-arg="forgot">Wachtwoord vergeten?</button></div>
+    <div class="ok-msg">${esc(ui.info)}</div>
     <div class="form-error">${esc(ui.err)}</div>
     <div class="push">
-      <button class="btn btn-primary" type="submit">Log in</button>
-      <button class="btn btn-outline" type="button" data-act="go" data-arg="signup">Create an account</button>
+      <button class="btn btn-red btn-block" type="submit">Inloggen</button>
+      <button class="btn btn-outline btn-block" type="button" data-act="go" data-arg="signup">Account aanmaken</button>
     </div></div>
   </form>`,
 
 signup: () => `
   <form class="screen auth" data-form="signup" novalidate><div class="box">
-    ${brand}<h1>Join Fair Play</h1><p class="lead">Create an account to find teams nearby.</p>
-    ${field('email','Email','email','you@example.com','Enter a valid email address','email')}
-    ${field('pw','Password','password','Enter your password','Use at least 8 characters','new-password')}
+    ${brand}<h1>Account aanmaken</h1><p class="lead">Maak een account voor je team.</p>
+    ${field('email','E-mailadres','email','jij@voorbeeld.be','Vul een geldig e-mailadres in','email')}
+    ${field('pw','Wachtwoord','password','Minstens 8 tekens','Gebruik minstens 8 tekens','new-password')}
     <div class="form-error">${esc(ui.err)}</div>
     <div class="push">
-      <button class="btn btn-primary" type="submit">Create account</button>
-      <button class="btn btn-outline" type="button" data-act="go" data-arg="login">I already have an account</button>
+      <button class="btn btn-red btn-block" type="submit">Account aanmaken</button>
+      <button class="btn btn-outline btn-block" type="button" data-act="go" data-arg="login">Ik heb al een account</button>
     </div></div>
   </form>`,
 
 forgot: () => `
   <form class="screen auth" data-form="forgot" novalidate><div class="box">
-    ${brand}<h1>Forgot password</h1><p class="lead">Enter your email and we'll send you a link to choose a new password.</p>
-    ${field('email','Email','email','you@example.com','Enter a valid email address','email')}
-    <div class="info">${esc(ui.info)}</div>
+    ${brand}<h1>Wachtwoord vergeten</h1><p class="lead">Vul je e-mailadres in. Je krijgt een link om een nieuw wachtwoord te kiezen.</p>
+    ${field('email','E-mailadres','email','jij@voorbeeld.be','Vul een geldig e-mailadres in','email')}
+    <div class="ok-msg">${esc(ui.info)}</div>
     <div class="form-error">${esc(ui.err)}</div>
     <div class="push">
-      <button class="btn btn-primary" type="submit">Send reset link</button>
-      <button class="btn btn-outline" type="button" data-act="go" data-arg="login">Back to log in</button>
+      <button class="btn btn-red btn-block" type="submit">Link versturen</button>
+      <button class="btn btn-outline btn-block" type="button" data-act="go" data-arg="login">Terug naar inloggen</button>
     </div></div>
   </form>`,
 
 newpw: () => `
   <form class="screen auth" data-form="newpw" novalidate><div class="box">
-    ${brand}<h1>Choose a new password</h1><p class="lead">You're almost back in.</p>
-    ${field('pw','New password','password','At least 8 characters','Use at least 8 characters','new-password')}
-    ${field('pw2','Repeat password','password','Repeat your new password','The passwords do not match','new-password')}
+    ${brand}<h1>Nieuw wachtwoord</h1><p class="lead">Kies een nieuw wachtwoord.</p>
+    ${field('pw','Nieuw wachtwoord','password','Minstens 8 tekens','Gebruik minstens 8 tekens','new-password')}
+    ${field('pw2','Herhaal wachtwoord','password','Herhaal je wachtwoord','De wachtwoorden zijn niet gelijk','new-password')}
     <div class="form-error">${esc(ui.err)}</div>
-    <div class="push"><button class="btn btn-primary" type="submit">Save password</button></div></div>
+    <div class="push"><button class="btn btn-red btn-block" type="submit">Opslaan</button></div></div>
   </form>`,
-
-province: () => `
-  <div class="screen auth"><div class="box">
-    ${brand}<h1>Forfeit? Play a friendly</h1>
-    <p class="lead">Your opponent can't make it. Find another team in your province for the same matchday.</p>
-    <div class="label">Choose your province</div>
-    ${PROVINCES.map(p=>`<button class="prov ${st.province===p.id?'on':''}" data-act="pickProv" data-arg="${p.id}">${provIcon(p)}${p.name}<span class="chev">${I.chev}</span></button>`).join('')}
-    ${st.team ? `<button class="btn btn-outline" style="margin-top:8px" data-act="go" data-arg="app">Cancel</button>`
-              : `<button class="btn btn-outline" style="margin-top:8px" data-act="logout">Log out</button>`}
-  </div></div>`,
 
 team: () => {
   const editing = !!st.team;
-  return `
-  <div class="screen team-edit ${editing?'with-nav':''}">${editing?'':brand}
-    <div class="${editing?'inner':''}">
-    <h1>Your team</h1><p class="lead">${prov(st.province).name} · Fields with * are required</p>
-    <div class="label">Team logo *</div>
-    <label class="logo-up" id="logoBox">${draft.logo?`<img src="${esc(draft.logo)}" alt="">`:''}${I.cam}Upload
-      <input type="file" accept="image/*" hidden data-file="logo"></label>
-    <div class="field" id="f-tname" style="margin-top:0"><div class="label">Team name *</div>
-      <input class="input" id="tname" placeholder="Enter your team name" value="${esc(draft.name)}" data-draft="name" maxlength="40">
-      <div class="msg">Enter your team name</div></div>
-    <div class="field" id="f-level" style="margin-top:0"><div class="label">Level *</div>
+  return `<div class="screen auth"><div class="box">${brand}
+    <h1>${editing ? 'Team aanpassen' : 'Jouw team'}</h1><p class="lead">Velden met * zijn verplicht.</p>
+    <div class="field"><span class="flabel">Logo (optioneel)</span>
+      <label class="logo-up">${draft.logo?`<img src="${esc(draft.logo)}" alt="">`:''}${I.cam}Upload
+        <input type="file" accept="image/*" hidden data-file="logo"></label></div>
+    <div class="field" id="f-tname"><label for="tname">Teamnaam *</label>
+      <input class="input" id="tname" placeholder="Naam van je team" value="${esc(draft.name)}" data-draft="name" maxlength="40">
+      <div class="msg">Vul de naam van je team in</div></div>
+    <div class="field" id="f-level"><label for="level">Niveau *</label>
       <select class="input" id="level" data-draft="level" required>
-        <option value="">Choose your level</option>
+        <option value="">Kies je niveau</option>
         ${LEVELS.map(([v,l])=>`<option value="${v}" ${draft.level===v?'selected':''}>${l}</option>`).join('')}
-      </select><div class="msg">Choose your level</div></div>
-    <div class="field" style="margin-top:0"><div class="label">Home hall</div>
-      <input class="input" id="hall" placeholder="e.g. Sporthal Bourgoyen, Driepikkelstraat 10, Gent" value="${esc(draft.hall)}" data-draft="hall" maxlength="200">
-      <div class="hint">Optional. Used to show how far other teams are, and as the address when you host.</div></div>
-    <div class="label">Players (minimum 8) *</div>
-    <div class="players-wrap">${draft.players.map((p,i)=>`
-      <div class="player">
-        <label class="ph">${p.photo?`<img src="${esc(p.photo)}" alt="">`:I.cam}<input type="file" accept="image/*" hidden data-file="p${i}"></label>
-        <div class="pf"><div class="pn">Player ${i+1}</div>
-          <div class="row"><input class="input" placeholder="First name" value="${esc(p.first)}" data-draft="${i}.first" data-req maxlength="40">
-          <input class="input" placeholder="Last name" value="${esc(p.last)}" data-draft="${i}.last" data-req maxlength="40"></div></div>
-        ${i>=8?`<button class="rm" type="button" data-act="rmPlayer" data-arg="${i}" aria-label="Remove player">${I.x}</button>`:''}
-      </div>`).join('')}</div>
-    ${draft.players.length<14?`<button class="btn btn-accent-outline" data-act="addPlayer">${I.plus}Add player</button>`:''}
+      </select><div class="msg">Kies je niveau</div></div>
+    <div class="field"><span class="flabel">Aantal spelers *</span>
+      <div class="stepper"><button type="button" class="navbtn" data-act="count" data-arg="-1" aria-label="Minder">${I.minus}</button>
+        <b id="count">${draft.count}</b>
+        <button type="button" class="navbtn" data-act="count" data-arg="1" aria-label="Meer">${I.plus}</button></div>
+      <div class="hint">Met hoeveel spelers zijn jullie, wissels inbegrepen?</div></div>
     <div class="form-error" id="teamErr"></div>
-    <button class="btn btn-primary" style="margin-top:6px" data-act="saveTeam">Save team</button>
-    <button class="btn btn-outline" data-act="go" data-arg="province">Change province</button>
-    ${editing?`<button class="btn btn-outline" data-act="go" data-arg="app">Cancel</button>`:`<button class="btn btn-outline" data-act="logout">Log out</button>`}
-    </div>
-  </div>${editing?nav():''}`;
+    <div class="push">
+      <button class="btn btn-red btn-block" data-act="saveTeam">Opslaan</button>
+      ${editing ? `<button class="btn btn-outline btn-block" data-act="go" data-arg="app">Annuleren</button>`
+                : `<button class="btn btn-outline btn-block" data-act="logout">Uitloggen</button>`}
+    </div></div></div>`;
 },
 
-app: () => `<div class="screen with-nav"><div class="inner">${TABS[ui.tab]()}</div></div>${nav()}`,
+app: () => `${appbar()}<main class="page">${TABS[ui.tab]()}</main>${tabbar()}`,
 };
 
-function nav(){
-  const t = st.team, cur = ui.screen==='app' ? ui.tab : '';
-  const inc = incoming().length;
-  const item = (id,icon,label,extra='') => `<button class="nav-item ${cur===id?'on':''}" data-act="tab" data-arg="${id}">${icon}${label}${extra}</button>`;
-  return `<nav class="nav">
-    <div class="brand nav-brand">${I.mark}FAIR PLAY</div>
-    ${item('calendar',I.cal,'CALENDAR', inc?`<span class="cnt-dot">${inc}</span>`:'')}
-    ${item('calls',I.mega,'OPEN CALLS')}
-    ${item('chat',I.chat,'CHAT', unreadCount()?'<span class="dot"></span>':'')}
-    ${item('board',I.trophy,'BOARD')}
-    ${st.isAdmin ? item('admin',I.chart,'ADMIN') : ''}
-    <div class="nav-foot">
-      <button class="list-row" data-act="teamPage" data-arg="${t.id}">${logo(t,36)}<span class="grow"><b>${esc(t.name)}</b><small>${prov(t.province).name}</small></span></button>
-      <button class="btn btn-outline btn-sm" style="width:100%" data-act="logout">${I.logout}Log out</button>
-    </div></nav>`;
-}
-function topbar(){
-  const t = st.team;
-  return `<div class="topbar">
-    <button class="topbar" style="margin:0;flex:1;min-width:0" data-act="teamPage" data-arg="${t.id}">${logo(t,36)}
-      <span class="who"><b>${esc(t.name)}</b><span>${prov(t.province).name}${t.level?' · '+levelName(t.level):''}</span></span></button>
-    <button class="btn btn-outline btn-sm tb-logout" data-act="logout">Log out</button></div>`;
-}
-const levelChips = () => st.team.level ? `<div class="chips">
-  <button class="chip ${ui.level==='all'?'on':''}" data-act="levelFilter" data-arg="all">All levels</button>
-  <button class="chip ${ui.level==='mine'?'on':''}" data-act="levelFilter" data-arg="mine">Around my level (±1)</button></div>` : '';
-const byDistance = list => [...list].sort((a,b)=>(km(st.team,a) ?? 1e9) - (km(st.team,b) ?? 1e9));
+/* ================= navigation ================= */
+const NAV = () => [['planning', I.cal, 'Planning'], ['games', I.list, 'Mijn wedstrijden'], ['profile', I.user, 'Mijn profiel'],
+                   ...(st.isAdmin ? [['admin', I.chart, 'Admin']] : [])];
+const appbar = () => `<header class="appbar"><div class="in">${brand}
+  <nav class="topnav">${NAV().map(([id,,label]) => `<button class="${ui.tab===id?'on':''}" data-act="tab" data-arg="${id}">${label}</button>`).join('')}</nav>
+  <button class="iconbtn" data-act="logout" aria-label="Uitloggen" title="Uitloggen">${I.logout}</button></div></header>`;
+const tabbar = () => `<nav class="tabbar">${NAV().map(([id,icon,label]) => `<button class="${ui.tab===id?'on':''}" data-act="tab" data-arg="${id}">${icon}${label}</button>`).join('')}</nav>`;
+const stepTitle = (n, t) => `<div class="step-title"><span class="num">${n}</span><h2>${t}</h2></div>`;
 
 /* ================= tabs ================= */
 const TABS = {
-admin: () => adminPage(),
-calendar: () => {
-  const first = new Date(ui.y, ui.m, 1), days = new Date(ui.y, ui.m+1, 0).getDate();
-  const lead = (first.getDay()+6)%7, today = todayIso();
-  const atStart = ui.y===now.getFullYear() && ui.m===now.getMonth();
-  let cells = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>`<div class="wd">${d}</div>`).join('');
-  cells += '<div></div>'.repeat(lead);
-  for(let d=1; d<=days; d++){
-    const ds = iso(new Date(ui.y, ui.m, d)), past = ds < today;
-    const n = past ? 0 : (st.monthAvail[ds]||[]).filter(levelOk).length + (st.myAvail.has(ds) ? 1 : 0), match = myMatchOn(ds);
-    const req = st.matches.some(m => m.day===ds && m.status==='pending');
-    const cls = ['day', ds===today?'today':'', st.myAvail.has(ds)?'placed':'', match?'matched':''].join(' ');
-    cells += `<button class="${cls}" ${past&&!match?'disabled':''} data-act="day" data-arg="${ds}" aria-label="${nice(ds)}, ${n} teams available">${d}
-      ${n?`<span class="cnt">${n}</span>`:''}${match?'<span class="ball"></span>':''}${req&&!past?'<span class="req"></span>':''}</button>`;
-  }
-  return `${topbar()}
-  <div class="two"><div>
-    <h1>Pick your matchday</h1>
-    <p class="lead">The day your official match was cancelled. Numbers show how many teams in ${prov(st.team.province).name} are free, your own team included. A dashed outline marks days where you placed your team.</p>
-    <div class="month"><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b>
-      <div class="arrows"><button class="icon-btn" data-act="month" data-arg="-1" ${atStart?'disabled':''} aria-label="Previous month">${I.left}</button>
-      <button class="icon-btn" data-act="month" data-arg="1" aria-label="Next month">${I.chev}</button></div></div>
-    ${levelChips()}
-    <div class="cal">${cells}</div>
-    <div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>Teams free</span>
-      <span><i style="border:1.5px dashed var(--accent)"></i>Your team placed</span>
-      <span><i style="background:var(--accent)"></i>Friendly planned</span>
-      <span><i style="background:#FFB84D;border-radius:50%;width:8px;height:8px"></i>Open request</span></div>
-  </div><div>${friendlies()}</div></div>`;
+planning: () => {
+  const day = ui.date, match = myMatchOn(day);
+  const calls = openCalls(day).filter(c => c.duration_minutes === ui.dur);
+  const others = calls.filter(c => c.team_id !== me()), mine = calls.filter(c => c.team_id === me());
+  const myAny = openCalls(day).filter(c => c.team_id === me());
+  return `
+  <section class="step">${stepTitle(1, 'Kies de datum')}
+    <div class="desk-only">${monthGrid()}</div>
+    <div class="phone-only">${ui.showMonth ? monthGrid() : dayStrip()}
+      <div class="center"><button class="navbtn more" data-act="toggleMonth">${I.cal}${ui.showMonth ? 'Minder…' : 'Meer…'}</button></div></div>
+    <div class="legend"><span><i style="background:var(--ok-dot)"></i>Teams zoeken een tegenstander</span><span><i style="box-shadow:inset 0 0 0 2px var(--accent)"></i>Jouw wedstrijd</span></div>
+  </section>
+
+  <section class="step">${stepTitle(2, 'Kies uw duur')}
+    <div class="opts">${DURATIONS.map(([v, l]) => { const n = openCalls(day).filter(c => c.duration_minutes === v && c.team_id !== me()).length;
+      return `<button class="opt ${ui.dur===v?'on':''}" data-act="dur" data-arg="${v}"><b>${l}</b><small>${n ? `${n} team${n>1?'s':''} zoek${n>1?'en':'t'}` : 'Nog niemand'}</small></button>` }).join('')}</div>
+  </section>
+
+  ${match ? `<section class="step">${stepTitle(3, 'Je speelt op deze dag')}${matchCard(match)}</section>` : `
+  <section class="step">${stepTitle(3, `Teams die een tegenstander zoeken (${others.length})`)}
+    <p class="subtle center" style="margin:-6px 0 16px">${nice(day)} · ${durName(ui.dur)} · ${esc(VENUE)} — wie eerst bevestigt, speelt.</p>
+    ${others.length || mine.length ? `<div class="slots">${[...mine, ...others].sort((a,b)=>a.kickoff.localeCompare(b.kickoff)).map(slotCard).join('')}</div>`
+      : `<div class="empty">Nog geen teams die op deze dag een tegenstander zoeken voor ${durName(ui.dur)}.<br>Zoek er zelf één hieronder!</div>`}
+  </section>
+
+  <section class="step">${stepTitle(4, 'Zelf een tegenstander zoeken')}
+    <p class="subtle center" style="margin:-6px 0 16px">Kies een uur. Alle teams krijgen een melding — het eerste team dat bevestigt, speelt tegen jullie.</p>
+    <div class="times">${SLOT_TIMES.map(t => { const past = day === todayIso() && t <= nowHHMM(); const taken = myAny.some(c => hhmm(c.kickoff) === t);
+      return `<button class="tchip ${ui.time===t?'on':''}" data-act="time" data-arg="${t}" ${past||taken?'disabled':''}>${t}</button>` }).join('')}</div>
+    <div class="center" style="margin-top:18px">
+      <button class="btn btn-red btn-big" style="min-width:min(100%,360px)" data-act="searchOpponent" ${ui.time?'':'disabled'}>${I.search}Tegenstander zoeken${ui.time?` · ${ui.time}`:''}</button>
+    </div>
+  </section>`}`;
 },
 
-calls: () => {
-  const calls = st.calls;
-  const mine = (calls||[]).filter(c => c.team_id === me());
-  const others = byDistance((calls||[]).filter(c => c.team_id !== me() && levelOk(c.team)).map(c => ({...c.team, call:c}))).map(t => t.call)
-    .sort((a,b) => a.day.localeCompare(b.day));
-  return `${topbar()}<h1>Open calls</h1>
-  <p class="lead">Teams looking for an opponent. Free day and a hall? Post a call and let teams come to you.</p>
-  <button class="btn btn-primary" style="margin-top:18px;max-width:420px" data-act="newCall">${I.plus}Post an open call</button>
-  <div style="max-width:720px">
-    ${mine.length ? `<div class="label">Your calls</div>${mine.map(callCard).join('')}` : ''}
-    <div class="label">Calls in ${prov(st.team.province).name}</div>
-    ${levelChips()}
-    ${!calls ? `<div class="empty">Loading…</div>` : others.length ? others.map(callCard).join('') : `<div class="empty">No open calls right now. Post one yourself!</div>`}
-  </div>`;
+games: () => {
+  const today = todayIso();
+  const upcoming = st.matches.filter(m => m.status === 'accepted' && m.day >= today);
+  const searches = st.calls.filter(c => c.team_id === me());
+  const past = st.matches.filter(m => BOOKED.includes(m.status) && m.day < today).reverse();
+  return `
+  <section class="step">${stepTitle(1, 'Komende wedstrijden')}
+    ${upcoming.length ? `<div class="list">${upcoming.map(matchCard).join('')}</div>` : `<div class="empty">Nog geen wedstrijden gepland. Zoek een tegenstander via Planning.</div>`}
+  </section>
+  <section class="step">${stepTitle(2, 'Mijn zoekopdrachten')}
+    ${searches.length ? `<div class="list">${searches.map(c => `<div class="card"><div class="card-top">
+        <div class="grow"><b>${nice(c.day)} · ${hhmm(c.kickoff)}</b><span>${durName(c.duration_minutes)} · wacht op een team dat bevestigt</span></div></div>
+        <div class="row-btns"><button class="btn btn-wa" style="height:38px;font-size:14px" data-act="shareCall" data-arg="${c.id}">${I.wa}Deel via WhatsApp</button>
+        <button class="btn-remove" data-act="removeCall" data-arg="${c.id}">Verwijder</button></div></div>`).join('')}</div>`
+      : `<div class="empty">Je zoekt momenteel geen tegenstander.</div>`}
+  </section>
+  <section class="step">${stepTitle(3, 'Gespeeld')}
+    ${past.length ? `<div class="list">${past.map(m => `<div class="card"><div class="card-top">${logo(other(m),40)}
+        <div class="grow"><b>${esc(other(m)?.name)}</b><span>${nice(m.day)} · ${hhmm(m.kickoff)}</span></div></div></div>`).join('')}</div>`
+      : `<div class="empty">Nog geen gespeelde wedstrijden.</div>`}
+  </section>`;
 },
 
-chat: () => `${topbar()}<h1>Chat</h1><p class="lead">Arrange time and place with your opponents.</p>
-  ${notifBanner()}
-  <div class="label">Conversations</div>
-  ${st.convos.length ? st.convos.map(c=>{ const t=st.teams[c.id]||{name:'Team'};
-    return `<button class="list-row" data-act="chat" data-arg="${c.id}">${logo(t,44)}<span class="grow"><b>${esc(t.name)}</b>
-      <small>${esc((c.last.sender===me()?'You: ':'')+c.last.body)}</small></span>${c.unread?'<span class="pill win">New</span>':''}</button>` }).join('')
-  : `<div class="empty">No conversations yet. Challenge a team on the calendar, or open a team and send a message.</div>`}`,
-
-board: () => {
-  const s = st.stats[me()] || {}, t = st.team, sea = season();
-  const results = st.matches.filter(m=>m.status==='played' || m.status==='no_show').sort((a,b)=>b.day.localeCompare(a.day));
-  const ranking = st.ranking ? st.ranking.filter(id => !st.stats[id]?.hidden && !(st.isAdmin && id === me()))
-      .map(id=>({t:st.teams[id], s:st.stats[id]||{}}))
-      .sort((a,b)=>(b.s.rating??-1)-(a.s.rating??-1) || (b.s.played||0)-(a.s.played||0)) : null;
-  const rankingHtml = `<div class="label">Fair play ranking</div>
-    ${!ranking ? `<div class="empty">Loading…</div>` : !ranking.length ? `<div class="empty">No teams yet.</div>` : ranking.map((x,i)=>`<button class="list-row" data-act="teamPage" data-arg="${x.t.id}"><b style="width:18px;color:var(--muted)">${i+1}</b>${logo(x.t,38)}
-      <span class="grow"><b>${esc(x.t.name)}${x.t.id===me()?' (you)':''}</b><small>${stars(x.s.rating)} ${x.s.rating?(+x.s.rating).toFixed(1):'–'} · ${x.s.played||0} played</small>${badges(x.s)}</span></button>`).join('')}`;
-  // admins see the board as an outsider: their own team is not shown anywhere on it
-  if(st.isAdmin) return `${topbar()}<h1>Friendly board</h1><p class="lead">Fair play ratings and the season in ${prov(t.province).name}.</p>
-  <div class="banner"><span class="grow">You are an admin: your team is hidden from the board and the leaderboards.</span></div>
-  <div class="two"><div><div class="label">Season ${sea.label}</div>${seasonBlock()}</div><div>${rankingHtml}</div></div>`;
-  return `${topbar()}<h1>Friendly board</h1><p class="lead">Results, fair play ratings and the season in ${prov(t.province).name}.</p>
-  <div class="two"><div>
-    <div class="label">Your team</div>
-    <div class="card"><div style="display:flex;gap:12px;align-items:center">${logo(t,52)}<div style="flex:1;min-width:0">
-      <b style="font-size:17px">${esc(t.name)}</b><div style="margin-top:4px">${stars(s.rating)} <small style="color:var(--muted)">${s.rating?(+s.rating).toFixed(1):'No ratings yet'}</small></div>
-      ${badges(s,{level:t.level})}</div></div>
-      ${statsGrid(s)}
-      <div class="row-actions"><button class="btn btn-outline btn-sm" data-act="teamPage" data-arg="${t.id}">View team</button><button class="btn btn-outline btn-sm" data-act="editTeam">Edit team</button></div></div>
-    <div class="label">Results</div>
-    ${results.length ? results.map(resultRow).join('') : `<div class="empty">No results yet.</div>`}
-  </div><div>
-    <div class="label">Season ${sea.label}</div>
-    ${seasonBlock()}
-    ${rankingHtml}
-  </div></div>`;
+profile: () => {
+  const t = st.team;
+  const notif = isIOS() && !isStandalone() ? 'Op iPhone: tik in Safari op Deel → "Zet op beginscherm" en open Fair Play via dat icoon.'
+    : !notifSupported() ? 'Niet ondersteund in deze browser.'
+    : Notification.permission === 'granted' ? (pushReady() ? 'Aan — ook als Fair Play gesloten is.' : 'Aan — zolang Fair Play open staat.')
+    : Notification.permission === 'denied' ? 'Geblokkeerd — sta meldingen toe in de instellingen van je gsm of browser.' : 'Uit.';
+  return `
+  <section class="step">${stepTitle(1, 'Mijn team')}
+    <div class="card"><div class="card-top">${logo(t,56)}<div class="grow"><b>${esc(t.name)}</b><span>${esc(teamLine(t))}</span></div></div>
+      <div class="row-btns"><button class="btn btn-outline" style="height:40px" data-act="editTeam">Team aanpassen</button></div></div>
+  </section>
+  <section class="step">${stepTitle(2, 'Meldingen')}
+    <p class="subtle">Krijg een melding als een team een tegenstander zoekt, en als iemand jullie zoekopdracht bevestigt.</p>
+    <p class="subtle" style="margin-top:8px"><b style="color:var(--text)">Status:</b> ${notif}</p>
+    ${(notifSupported() && Notification.permission === 'default') || (isIOS() && !isStandalone()) ? `<div class="row-btns" style="margin-top:14px"><button class="btn btn-red" data-act="enableNotif">Meldingen aanzetten</button></div>` : ''}
+  </section>
+  <section class="step">${stepTitle(3, 'Account')}
+    <p class="subtle">${esc(st.user.email)}${st.isAdmin ? ' · <span class="badge">Admin</span>' : ''}</p>
+    <div class="row-btns" style="margin-top:14px">
+      <button class="btn btn-outline" style="height:40px" data-act="changePw">Wachtwoord wijzigen</button>
+      <button class="btn btn-outline" style="height:40px" data-act="logout">${I.logout}Uitloggen</button>
+      <button class="btn-remove" data-act="deleteAccount">Account verwijderen</button></div>
+  </section>`;
 },
+
+admin: () => `<div class="adm">${adminPage()}</div>`,
 };
+
+/* ---------- calendar ---------- */
+function dayMarks(d){
+  const n = openCalls(d).filter(c => c.team_id !== me()).length;
+  return {n, mine: !!myMatchOn(d)};
+}
+function monthGrid(){
+  const first = new Date(ui.y, ui.m, 1), days = new Date(ui.y, ui.m+1, 0).getDate(), today = todayIso();
+  const lead = (first.getDay()+6)%7;
+  const atStart = ui.y === now.getFullYear() && ui.m === now.getMonth();
+  let cells = ['M','D','W','D','V','Z','Z'].map(d=>`<div class="wd">${d}</div>`).join('') + '<div></div>'.repeat(lead);
+  for(let d = 1; d <= days; d++){
+    const ds = iso(new Date(ui.y, ui.m, d)), past = ds < today, k = dayMarks(ds);
+    cells += `<button class="mday ${ds===ui.date?'on':''} ${k.mine?'mine':''}" ${past?'disabled':''} data-act="day" data-arg="${ds}" aria-label="${nice(ds)}${k.n?`, ${k.n} teams zoeken`:''}">${d}${k.n && !past?'<span class="dot"></span>':''}</button>`;
+  }
+  return `<div class="cal-head"><b>${first.toLocaleDateString('nl-BE',{month:'long',year:'numeric'})}</b>
+    <div class="arrows"><button class="navbtn" data-act="month" data-arg="-1" ${atStart?'disabled':''} aria-label="Vorige maand">${I.left}</button>
+    <button class="navbtn" data-act="month" data-arg="1" aria-label="Volgende maand">${I.right}</button></div></div>
+    <div class="mcal">${cells}</div>`;
+}
+function dayStrip(){
+  const t = todayIso();
+  return `<div class="strip">${Array.from({length:28}, (_, i) => addDays(t, i)).map(ds => { const x = parse(ds), k = dayMarks(ds);
+    return `<button class="sday ${ds===ui.date?'on':''} ${k.mine?'mine':''}" data-act="day" data-arg="${ds}">${k.n?'<span class="dot"></span>':''}
+      <small>${x.toLocaleDateString('nl-BE',{weekday:'short'})}</small><b>${x.getDate()}</b><small>${x.toLocaleDateString('nl-BE',{month:'short'})}</small></button>` }).join('')}</div>`;
+}
+
+/* ---------- cards ---------- */
+function slotCard(c){
+  const t = c.team, mine = c.team_id === me();
+  return `<div class="slot ${mine?'mine':''}">
+    <div class="time">${hhmm(c.kickoff)}<small>${durName(c.duration_minutes)}</small></div>
+    <div class="who">${mine ? '<span class="tag">Jouw zoekopdracht</span>' : ''}<b>${esc(t?.name)}</b><span>${esc(teamLine(t))}</span></div>
+    ${mine ? `<button class="btn-remove" data-act="removeCall" data-arg="${c.id}">Verwijder</button>`
+           : `<button class="btn-confirm" data-act="acceptCall" data-arg="${c.id}">Bevestig</button>`}
+  </div>`;
+}
+function matchCard(m){
+  const o = other(m);
+  return `<div class="card"><div class="card-top">${logo(o,44)}
+    <div class="grow"><span class="tag ok">Bevestigd</span><b>${esc(o?.name)}</b><span>${nice(m.day)} · ${hhmm(m.kickoff)} · ${durName(m.call?.duration_minutes || 60)} · ${esc(VENUE)}</span></div></div>
+    <div class="row-btns"><button class="btn btn-wa" style="height:38px;font-size:14px" data-act="shareMatch" data-arg="${m.id}">${I.wa}Deel via WhatsApp</button>
+      ${m.day >= todayIso() && m.status === 'accepted' ? `<button class="btn-remove" data-act="cancelMatch" data-arg="${m.id}">Annuleer</button>` : ''}</div></div>`;
+}
 
 /* ---------- admin page ---------- */
 const WEEKDAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -1037,301 +827,34 @@ function adminPage(){
   </div>`;
 }
 
-const statsGrid = s => `<div class="stats"><div class="stat"><b>${s.played||0}</b><span>Played</span></div><div class="stat"><b>${s.won||0}</b><span>Won</span></div><div class="stat"><b>${s.drawn||0}</b><span>Draw</span></div><div class="stat"><b>${s.lost||0}</b><span>Lost</span></div></div>`;
-
-function seasonBlock(){
-  let scorers;
-  const rows = st.season && st.season.filter(r => !st.stats[r.team_id]?.hidden && !(st.isAdmin && r.team_id === me()));
-  if(!rows) return `<div class="empty">Loading…</div>`;
-  const played = rows.filter(r => r.played > 0);
-  if(!played.length) return `<div class="empty">No matches played this season yet.</div>`;
-  const top = (list, key) => { const t = [...list].sort((a,b)=>(b[key]??-1)-(a[key]??-1))[0]; return t && +t[key] > 0 ? t : null };
-  const rated = rows.filter(r => r.rating_count >= 3);
-  const L = [
-    ['Most matches', top(played,'played'), r => r.played],
-    ['Most wins', top(played,'won'), r => r.won],
-    ['Best fair play', rated.length ? top(rated,'rating') : null, r => (+r.rating).toFixed(1) + ' ★'],
-    ['Best attack', top(played,'goals_for'), r => r.goals_for + ' goals'],
-  ];
-  const mine = rows.find(r => r.team_id === me());
-  return `<div class="leaders">${L.map(([label, r, val]) => `<div class="leader"><small>${label}</small>
-      ${r ? `<button class="who" data-act="teamPage" data-arg="${r.team_id}">${logo({name:r.name, logo_url:r.logo_url},26)}<b>${esc(r.name)}</b></button><div class="val">${esc(val(r))}</div>`
-          : `<div class="hint" style="margin-top:10px">${label==='Best fair play' ? 'Needs a team with 3+ ratings' : 'Nobody yet'}</div>`}</div>`).join('')}</div>
-    ${mine ? `<p class="hint" style="margin-top:10px">Your season: ${mine.played} played · ${mine.won}W ${mine.drawn}D ${mine.lost}L · goals ${mine.goals_for}–${mine.goals_against}</p>` : ''}
-    <div class="label">Top scorers</div>
-    ${(scorers=(st.scorers||[]).filter(r => !st.stats[r.team_id]?.hidden && !(st.isAdmin && r.team_id === me()))).length ? scorers.map((r,i)=>`<button class="top-scorer" style="width:100%;text-align:left" data-act="teamPage" data-arg="${r.team_id}"><span class="rank">${i+1}</span>
-        ${avatar({photo_url:r.photo_url, first_name:r.player_name, last_name:''},36)}
-        <span class="grow"><b>${esc(r.player_name)}</b><small>${esc(r.team_name)}</small></span><span class="g">${r.goals}</span></button>`).join('')
-      : `<div class="empty">No goals entered yet. Add your scorers when you enter a result.</div>`}`;
-}
-
-function notifBanner(){
-  if(!(isIOS() && !isStandalone())){
-    if(!notifSupported()) return '';
-    if(Notification.permission !== 'default') return '';
-  }
-  return `<div class="banner"><span class="grow">Get a notification on your phone for challenges, matches and messages — also when Fair Play is closed.${isIOS() && !isStandalone() ? ' On iPhone: first add Fair Play to your home screen.' : ''}</span>
-    <button class="btn btn-primary btn-sm" data-act="enableNotif">Turn on</button></div>`;
-}
-
-function friendlies(){
-  const today = todayIso();
-  const inc = incoming();
-  const outgoing = st.matches.filter(m=>waitingForThem(m) && m.day>=today);
-  const planned  = st.matches.filter(m=>BOOKED.includes(m.status));
-  return `${inc.length?`<div class="label">Requests for you</div>${inc.map(matchRow).join('')}`:''}
-    <div class="label">Your friendlies</div>
-    ${planned.length ? planned.map(matchRow).join('') : `<div class="empty">No friendlies planned yet. Tap a day to find an opponent, or post an open call.</div>`}
-    ${outgoing.length?`<div class="label">Waiting for an answer</div>${outgoing.map(matchRow).join('')}`:''}`;
-}
-function matchMeta(m){
-  const o = other(m);
-  const host = m.host === me() ? 'At your hall' : m.host && m.host === o?.id ? `At ${esc(o.name)}'s hall` : 'Hall to be decided';
-  return `<div class="meta"><span>${m.kickoff ? hhmm(m.kickoff) : 'Time to be decided'}</span><span>${host}</span>
-    ${m.venue ? `<span>${I.pin.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${mapsLink(m.venue)}</span>` : ''}</div>`;
-}
-function matchRow(m){
-  const o = other(m), today = todayIso();
-  let acts = '';
-  const chat = `<button class="btn btn-outline btn-sm" data-act="chat" data-arg="${o.id}">Chat</button>`;
-  const edit = `<button class="btn btn-outline btn-sm" data-act="editDetails" data-arg="${m.id}">Edit time & place</button>`;
-  if(needsMyAnswer(m))
-    acts = `<button class="btn btn-primary btn-sm" data-act="respond" data-arg="${m.id}|1">Accept</button>
-            <button class="btn btn-outline btn-sm" data-act="respond" data-arg="${m.id}|0">Decline</button>${chat}`;
-  else if(m.status==='pending' && m.suggested)
-    acts = `<span class="pill wait">You accepted · waiting for ${esc(o.name)}</span>${chat}
-            <button class="btn btn-danger btn-sm" data-act="respond" data-arg="${m.id}|0">Decline</button>`;
-  else if(m.status==='pending')
-    acts = `<span class="pill wait">Waiting</span>${chat}${edit}
-            <button class="btn btn-danger btn-sm" data-act="cancelMatch" data-arg="${m.id}">Withdraw</button>`;
-  else if(m.status==='accepted' && m.day<=today)
-    acts = `<button class="btn btn-primary btn-sm" data-act="result" data-arg="${m.id}">Enter result</button>${chat}
-            <button class="btn btn-danger btn-sm" data-act="noShow" data-arg="${m.id}">They didn't show up</button>`;
-  else if(m.status==='accepted')
-    acts = `${chat}${edit}<button class="btn btn-danger btn-sm" data-act="cancelMatch" data-arg="${m.id}">Cancel</button>`;
-  else if(m.status==='result_pending' && m.result_by===me())
-    acts = `<span class="pill wait">Score sent · waiting for confirmation</span>${chat}`;
-  else if(m.status==='result_pending')
-    acts = `<button class="btn btn-primary btn-sm" data-act="result" data-arg="${m.id}">Confirm score</button>${chat}`;
-  const score = m.status==='result_pending' ? (() => { const [a,b] = myScore(m); return `<span class="pill">${a} – ${b}</span>` })() : '';
-  return `<div class="list-row" style="display:block"><div style="display:flex;gap:12px;align-items:center">
-    <button data-act="teamPage" data-arg="${o.id}" style="flex:none">${logo(o,40)}</button>
-    <span class="grow"><b>${esc(o.name)}</b><small>${nice(m.day)}${m.call_id?' · open call':''}</small>
-      ${m.suggested && m.status==='pending' ? `<div class="badges"><span class="badge">⚡ Fair Play match</span></div>` : ''}</span>${score}</div>
-    ${m.suggested && m.status==='pending' ? `<p class="hint">You both wanted to play the same team that day, but it chose another opponent. You are both still free — play each other! Both teams need to accept.</p>` : ''}
-    ${matchMeta(m)}
-    <div class="row-actions">${acts}</div></div>`;
-}
-const myScore = m => m.challenger===me() ? [m.challenger_score, m.opponent_score] : [m.opponent_score, m.challenger_score];
-function resultRow(m){
-  const o = other(m);
-  if(m.status==='no_show'){
-    const they = m.no_show === o.id;
-    return `<div class="list-row">${logo(o,40)}<span class="grow"><b>${esc(o.name)}</b><small>${short(m.day)} · ${they?'they did not show up':'reported: your team did not show up'}</small></span>
-      <span class="pill ${they?'':'loss'}">No-show</span></div>`;
-  }
-  const [my, th] = myScore(m), r = my>th?'win':my<th?'loss':'', given = st.rated.get(m.id);
-  return `<div class="list-row">${logo(o,40)}<span class="grow"><b>${esc(o.name)}</b><small>${short(m.day)} · ${given?`you rated ${given}★`:'not rated yet'}</small></span>
-    <button class="btn ${given?'btn-outline':'btn-primary'} btn-sm" data-act="result" data-arg="${m.id}">${given?'Scorers':'Rate'}</button>
-    <span class="pill ${r}">${my} – ${th}</span></div>`;
-}
-function callCard(c){
-  const t = st.teams[c.team_id] || c.team, mine = c.team_id === me(), s = st.stats[c.team_id] || {};
-  const responses = mine ? st.matches.filter(m => m.call_id === c.id && m.status === 'pending') : [];
-  const sent = !mine && st.matches.find(m => m.day === c.day && m.status === 'pending' && m.opponent === c.team_id);
-  const booked = myMatchOn(c.day);
-  const dist = mine ? '' : kmLabel(t);
-  return `<div class="list-row" style="display:block">
-    <div style="display:flex;gap:12px;align-items:center">
-      <button data-act="teamPage" data-arg="${t.id}" style="flex:none">${logo(t,44)}</button>
-      <span class="grow"><b>${esc(t.name)}</b><small>${nice(c.day)}${c.kickoff?' · '+hhmm(c.kickoff):''}${dist?' · '+dist:''}</small>${mine?'':badges(s,{level:t.level, hint:levelHint(t)})}</span></div>
-    <div class="meta"><span>${c.has_hall ? 'Hall available' : 'Looking for a team with a hall'}</span>
-      ${c.venue ? `<span>${I.pin.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${mapsLink(c.venue)}</span>` : ''}</div>
-    ${c.note ? `<div class="note">${esc(c.note)}</div>` : ''}
-    ${mine ? `<div class="label" style="margin:14px 0 6px">${responses.length ? responses.length + ' team' + (responses.length>1?'s':'') + ' responded' : 'No responses yet'}</div>
-      ${responses.map(m => { const o = other(m); return `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
-        <button data-act="teamPage" data-arg="${o.id}" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left">${logo(o,32)}<b style="font-size:14px">${esc(o.name)}</b><small style="color:var(--muted)">${kmLabel(o)}</small></button>
-        <button class="btn btn-primary btn-sm" data-act="respond" data-arg="${m.id}|1">Accept</button>
-        <button class="btn btn-outline btn-sm" data-act="respond" data-arg="${m.id}|0">Decline</button></div>` }).join('')}` : ''}
-    <div class="row-actions">
-      ${mine ? `<button class="btn btn-danger btn-sm" data-act="cancelCall" data-arg="${c.id}">Cancel call</button>`
-        : booked ? `<span class="pill">You already play that day</span>`
-        : sent ? `<span class="pill wait">Request sent</span>`
-        : `<button class="btn btn-primary btn-sm" data-act="joinCall" data-arg="${c.id}">I'm in</button>`}
-      ${mine ? '' : `<button class="btn btn-outline btn-sm" data-act="chat" data-arg="${t.id}">Chat</button>`}
-      <button class="btn btn-outline btn-sm" data-act="shareCall" data-arg="${c.id}">${I.wa}WhatsApp</button>
-    </div></div>`;
-}
 
 /* ================= sheets ================= */
-const closeBtn = `<button class="icon-btn" data-act="close" aria-label="Close">${I.x}</button>`;
-function detailsForm(themName){
-  const f = cform;
-  return `<div class="field" style="margin-top:0"><label for="cf-kickoff">Kick-off time</label>
-      <input class="input" id="cf-kickoff" type="time" value="${esc(f.kickoff)}" data-cf="kickoff"><div class="hint">Optional — you can agree on it in the chat.</div></div>
-    <div class="label" style="margin-top:18px">Where do you play?</div>
-    <div class="chips">
-      <button class="chip ${f.host==='me'?'on':''}" data-act="cfHost" data-arg="me">Our hall</button>
-      <button class="chip ${f.host==='them'?'on':''}" data-act="cfHost" data-arg="them">${esc(themName)}'s hall</button>
-      <button class="chip ${f.host===''?'on':''}" data-act="cfHost" data-arg="">Decide later</button></div>
-    ${f.host ? `<div class="field" style="margin-top:4px"><label for="cf-venue">Address of the hall</label>
-      <input class="input" id="cf-venue" value="${esc(f.venue)}" data-cf="venue" maxlength="200" placeholder="Name and address of the sports hall"></div>` : ''}`;
-}
+const closeBtn = `<button class="iconbtn" data-act="close" aria-label="Sluiten">${I.x}</button>`;
 const SH = {
-day: ({date}) => {
-  const match = myMatchOn(date), teams = byDistance((st.monthAvail[date] || []).filter(levelOk)), placed = st.myAvail.has(date);
-  const past = date < todayIso();
-  return `<div class="sheet"><div class="sheet-head"><h2>${nice(date)}</h2>${closeBtn}</div>
-    ${match ? `<div class="label" style="margin-top:0">Your friendly</div>${matchRow(match)}` : past ? '' : `
-      <button class="btn ${placed?'btn-outline':'btn-accent-outline'}" data-act="togglePlace" data-arg="${date}">${placed?'Remove my team from this day':'Place my team on this day'}</button>
-      <p class="lead" style="font-size:13px">${placed?'Other teams in your province can see you are free and challenge you.':'Let other teams know you are looking for a friendly.'}</p>`}
-    ${past ? '' : `<div class="label">${teams.length} other team${teams.length===1?'':'s'} available in ${prov(st.team.province).name}</div>
-    ${teams.length ? teams.map(t=>{ const s = st.stats[t.id]||{}, p = pendingWith(date, t.id), d = kmLabel(t);
-      const btn = match ? '' : !p ? `<button class="btn btn-primary btn-sm" data-act="challenge" data-arg="${date}|${t.id}">Challenge</button>`
-        : p.challenger===me() ? `<span class="pill wait">Request sent</span>`
-        : `<button class="btn btn-primary btn-sm" data-act="respond" data-arg="${p.id}|1">Accept</button>`;
-      return `<div class="list-row">
-      <button data-act="teamPage" data-arg="${t.id}" style="display:flex;gap:12px;align-items:center;flex:1;min-width:0;text-align:left">${logo(t,42)}
-        <span class="grow"><b>${esc(t.name)}</b><small>${stars(s.rating)} ${s.rating?(+s.rating).toFixed(1):'No ratings yet'}${d?' · '+d:''}</small>${badges(s,{level:t.level, hint:levelHint(t)})}</span></button>${btn}
-    </div>`}).join('') : `<div class="empty">No ${ui.level==='mine'?'teams around your level':'other teams'} placed on this day yet. Place your team so others can find you.</div>`}`}
-  </div>`;
-},
-
-challenge: ({date, id}) => {
-  const t = st.teams[id];
-  return `<div class="sheet"><div class="sheet-head"><h2>Challenge ${esc(t.name)}</h2>${closeBtn}</div>
-    <p class="lead" style="margin:-8px 0 18px">${nice(date)}</p>
-    ${detailsForm(t.name)}
-    <button class="btn btn-primary" style="margin-top:20px" data-act="sendChallenge" data-arg="${date}|${id}">Send challenge</button></div>`;
-},
-
-details: ({mid}) => {
-  const m = st.matches.find(x => x.id === mid), o = other(m);
-  return `<div class="sheet"><div class="sheet-head"><h2>Time & place</h2>${closeBtn}</div>
-    <p class="lead" style="margin:-8px 0 18px">${esc(o.name)} · ${nice(m.day)}</p>
-    ${detailsForm(o.name)}
-    <button class="btn btn-primary" style="margin-top:20px" data-act="saveDetails" data-arg="${mid}">Save</button></div>`;
-},
-
-newCall: () => `<div class="sheet"><div class="sheet-head"><h2>Post an open call</h2>${closeBtn}</div>
-    <div class="field" id="f-cday" style="margin-top:0"><label for="cday">Day *</label>
-      <input class="input" id="cday" type="date" min="${todayIso()}" value="${esc(cform.day)}" data-cf="day"><div class="msg">Choose a day from today on</div></div>
-    <div class="field"><label for="ctime">Kick-off time</label>
-      <input class="input" id="ctime" type="time" value="${esc(cform.kickoff)}" data-cf="kickoff"></div>
-    <div class="label" style="margin-top:18px">Hall</div>
-    <div class="chips"><button class="chip ${cform.hasHall?'on':''}" data-act="cfHall" data-arg="1">We have a hall</button>
-      <button class="chip ${!cform.hasHall?'on':''}" data-act="cfHall" data-arg="0">We need a team with a hall</button></div>
-    ${cform.hasHall ? `<div class="field" style="margin-top:4px"><label for="cvenue">Address of the hall</label>
-      <input class="input" id="cvenue" value="${esc(cform.venue)}" data-cf="venue" maxlength="200" placeholder="Name and address of the sports hall"></div>` : ''}
-    <div class="field"><label for="cnote">Message</label>
-      <textarea class="input" id="cnote" maxlength="300" data-cf="note" placeholder="e.g. Our match vs. X was cancelled. Level 3rd provincial, looking for a fair game!">${esc(cform.note)}</textarea></div>
-    <button class="btn btn-primary" style="margin-top:20px" data-act="postCall">Post call</button></div>`,
-
-team: ({id}) => {
-  const t = st.teamPage?.id === id ? st.teamPage : null;
-  if(!t) return `<div class="sheet"><div class="empty">Loading…</div></div>`;
-  const mine = id===me(), s = st.stats[id] || {}, d = mine ? '' : kmLabel(t);
-  const notif = isIOS() && !isStandalone() ? 'On iPhone: tap Share → "Add to Home Screen" and open Fair Play from that icon to turn on notifications.'
-    : !notifSupported() ? 'Not supported in this browser.'
-    : Notification.permission === 'granted' ? (pushReady() ? 'On — also when Fair Play is closed.' : 'On — while Fair Play is open.')
-    : Notification.permission === 'denied' ? 'Blocked — allow notifications for this site in your browser settings.' : '';
-  return `<div class="sheet"><div class="sheet-head"><h2></h2>${closeBtn}</div>
-    <div style="text-align:center"><div style="display:flex;justify-content:center">${logo(t,88)}</div>
-      <h1 style="margin-top:12px">${esc(t.name)}</h1>
-      <p class="lead">${prov(t.province).name}${d?' · '+d+' away':''}</p>
-      <div style="margin-top:8px">${stars(s.rating)} <small style="color:var(--muted)">${s.rating?(+s.rating).toFixed(1)+' fair play · '+s.rating_count+' rating'+(s.rating_count===1?'':'s'):'No ratings yet'}</small></div>
-      ${badges(s,{level:t.level, center:true, hint:levelHint(t)})}
-      ${t.hall_address ? `<div class="meta" style="justify-content:center">${I.pin.replace('<svg','<svg style="width:13px;height:13px;vertical-align:-2px"')} ${mapsLink(t.hall_address)}</div>` : ''}</div>
-    ${statsGrid(s)}
-    <div class="label">Players</div>
-    <div class="players-grid">${t.players.map(p=>`<div>${avatar(p,48)}<span>${esc(p.first_name)}</span><span>${esc(p.last_name)}</span>${t.goals?.[p.id]?`<span class="goals">⚽ ${t.goals[p.id]}</span>`:''}</div>`).join('')}</div>
-    ${mine ? `
-      <button class="btn btn-outline" style="margin-top:22px" data-act="editTeam">Edit team</button>
-      <button class="btn btn-outline" data-act="shareTeam" data-arg="${t.id}">${I.wa}Share via WhatsApp</button>
-      <div class="label">Account</div>
-      <p class="hint" style="margin:-4px 0 10px">${esc(st.user.email)}</p>
-      ${(notifSupported() && Notification.permission==='default') || (isIOS() && !isStandalone()) ? `<button class="btn btn-outline" data-act="enableNotif">Turn on notifications</button><p class="hint">${notif}</p>` : `<p class="hint">Notifications: ${notif}</p>`}
-      <button class="btn btn-outline" style="margin-top:10px" data-act="changePw">Change password</button>
-      <button class="btn btn-outline" data-act="logout">${I.logout}Log out</button>
-      <div class="danger-zone"><button class="btn btn-danger" data-act="deleteAccount">Delete account</button>
-        <p class="hint">Removes your account, team, players, chats and matches. This cannot be undone.</p></div>` :
-      `<button class="btn btn-outline" style="margin-top:22px" data-act="chat" data-arg="${t.id}">Message team</button>
-       <button class="btn btn-outline" data-act="shareTeam" data-arg="${t.id}">${I.wa}Share via WhatsApp</button>`}
-  </div>`;
-},
-
-password: () => `<div class="sheet"><div class="sheet-head"><h2>Change password</h2>${closeBtn}</div>
+password: () => `<div class="sheet"><div class="sheet-head"><h2>Wachtwoord wijzigen</h2>${closeBtn}</div>
     <form data-form="changepw" novalidate>
-      ${field('pw','New password','password','At least 8 characters','Use at least 8 characters','new-password')}
-      ${field('pw2','Repeat password','password','Repeat your new password','The passwords do not match','new-password')}
+      ${field('pw','Nieuw wachtwoord','password','Minstens 8 tekens','Gebruik minstens 8 tekens','new-password')}
+      ${field('pw2','Herhaal wachtwoord','password','Herhaal je wachtwoord','De wachtwoorden zijn niet gelijk','new-password')}
       <div class="form-error"></div>
-      <button class="btn btn-primary" style="margin-top:20px" type="submit">Save password</button></form></div>`,
-
-chat: ({id}) => {
-  const t = st.teams[id] || {name:'Team'}, msgs = st.thread?.id === id ? st.thread.msgs : null;
-  return `<div class="sheet full"><div class="sheet-head"><button class="icon-btn" data-act="close" aria-label="Back">${I.left}</button>
-      <button data-act="teamPage" data-arg="${id}" style="display:flex;align-items:center;gap:10px;flex:1;min-width:0">${logo(t,36)}<h2 style="font-size:17px;text-align:left">${esc(t.name)}</h2></button></div>
-    <div class="msgs" id="msgs">${!msgs ? '<div class="bubble sys">Loading…</div>' : msgs.length ? msgs.map(m=>`<div class="bubble ${m.sender===me()?'me':'them'}">${esc(m.body)}<span class="time">${clock(m.created_at)}</span></div>`).join('')
-      : '<div class="bubble sys">No messages yet. Say hi!</div>'}</div>
-    <form class="composer" data-form="msg"><input class="input" id="msgIn" placeholder="Write a message…" autocomplete="off" maxlength="1000">
-      <button class="send" type="submit" aria-label="Send">${I.send}</button></form></div>`;
-},
-
-result: ({mid}) => {
-  const m = st.matches.find(x=>x.id===mid), o = other(m), t = st.team;
-  const mode = m.status==='played' ? 'rate' : m.status==='result_pending' ? 'confirm' : 'enter';
-  const [sm, so] = myScore(m), shown = mode==='enter' ? res : {my:sm, their:so};
-  const step = k => mode!=='enter' ? `<div class="stepper"><b>${shown[k]}</b></div>`
-    : `<div class="stepper"><button class="icon-btn" data-act="score" data-arg="${k}|-1" aria-label="Minus">${I.minus}</button><b>${res[k]}</b><button class="icon-btn" data-act="score" data-arg="${k}|1" aria-label="Plus">${I.plus}</button></div>`;
-  const title = {enter:'Enter result', confirm:'Confirm the score', rate:'Rate your opponent'}[mode];
-  const sub = mode==='confirm' ? `${esc(o.name)} entered this score. Is it correct?`
-    : mode==='enter' ? `${esc(o.name)} will be asked to confirm the score.` : 'Score confirmed by both teams.';
-  return `<div class="sheet"><div class="sheet-head"><h2>${title}</h2>${closeBtn}</div>
-    <p class="lead" style="margin-top:-8px">${nice(m.day)} · ${sub}</p>
-    <div class="score"><div class="side">${step('my')}<small>${esc(t.name)}</small></div><b style="color:var(--muted)">–</b><div class="side">${step('their')}<small>${esc(o.name)}</small></div></div>
-    <div class="label" style="text-align:center">Rate ${esc(o.name)}'s fair play</div>
-    <div class="rate ${res.bad?'invalid':''}">${[1,2,3,4,5].map(i=>`<button data-act="rate" data-arg="${i}" aria-label="${i} stars">${star(i<=res.stars,true)}</button>`).join('')}</div>
-    <p class="form-error" style="text-align:center">${res.bad?'Give a rating to save':''}</p>
-    ${scorersForm(mode==='enter' ? res.my : sm)}
-    <button class="btn btn-primary" style="margin-top:14px" data-act="saveResult" data-arg="${mid}">${mode==='confirm'?'Confirm score':'Save'}</button>
-    ${mode==='confirm' ? `<button class="btn btn-danger" data-act="disputeResult" data-arg="${mid}">Score is wrong</button>` : ''}</div>`;
-},
+      <div class="push"><button class="btn btn-red btn-block" type="submit">Opslaan</button></div></form></div>`,
 };
 
-function scorersForm(myGoals){
-  if(!res.scorers) return `<div class="hint" style="text-align:center">Loading scorers…</div>`;
-  const total = Object.values(res.scorers).reduce((a,b)=>a+b,0);
-  if(!myGoals) return '';
-  return `<div class="label" style="margin-top:22px">Your scorers <span style="text-transform:none;letter-spacing:0;font-weight:600">· optional · ${total} of ${myGoals} goal${myGoals===1?'':'s'}</span></div>
-    <div class="card" style="padding:4px 14px">${st.team.players.map(p => { const n = res.scorers[p.id] || 0; return `<div class="scorer">${avatar(p,32)}
-      <span class="nm">${esc(p.first_name)} ${esc(p.last_name)}</span>
-      <div class="stepper"><button class="icon-btn" data-act="goal" data-arg="${p.id}|-1" ${n?'':'disabled'} aria-label="Minus">${I.minus}</button><b>${n}</b>
-      <button class="icon-btn" data-act="goal" data-arg="${p.id}|1" ${total>=myGoals?'disabled':''} aria-label="Plus">${I.plus}</button></div></div>` }).join('')}</div>`;
-}
-
 /* ================= render ================= */
-function render(){
-  document.getElementById('app').innerHTML = S[ui.screen]();
-  renderSheet();
-}
+function render(){ document.getElementById('app').innerHTML = S[ui.screen](); renderSheet() }
 function renderSheet(){
   const L = document.getElementById('layer');
-  const keep = document.getElementById('msgIn')?.value;
   L.innerHTML = ui.sheet ? `<div class="overlay" data-act="backdrop">${SH[ui.sheet.type](ui.sheet)}</div>` : '';
-  const inp = document.getElementById('msgIn'); if(inp && keep) inp.value = keep;
-  const msgs = document.getElementById('msgs'); if(msgs) msgs.scrollTop = msgs.scrollHeight;
   document.body.style.overflow = ui.sheet ? 'hidden' : '';
-  updateTitle();
 }
 function openSheet(s){ ui.sheet = s; renderSheet() }
-function refresh(){ if(ui.screen==='app' || ui.screen==='team') document.getElementById('app').innerHTML = S[ui.screen](); renderSheet() }
+function refresh(){ if(ui.screen === 'app'){ const y = window.scrollY; document.getElementById('app').innerHTML = S.app(); window.scrollTo(0, y) } renderSheet() }
 
 /* ================= actions ================= */
 async function uploadImage(dataUrl, tag){
   const blob = await (await fetch(dataUrl)).blob();
   const path = `${st.user.id}/${Date.now()}-${tag}-${Math.random().toString(36).slice(2,8)}.jpg`;
   try{ await q(sb.storage.from('media').upload(path, blob, {contentType:'image/jpeg'})) }
-  catch(e){ throw new Error('Photo upload failed: ' + niceErr(e)) }
+  catch(e){ throw new Error('Foto uploaden mislukt: ' + niceErr(e)) }
   return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
 }
 function shareWA(text){ window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener') }
@@ -1342,280 +865,143 @@ function checkPw(form){
   form.querySelector('#f-pw2')?.classList.toggle('invalid', !bad1 && bad2);
   return bad1 || bad2 ? null : pw;
 }
+const callText = c => `⚽ ${st.team.name} zoekt een tegenstander op ${nice(c.day)} om ${hhmm(c.kickoff)} (${durName(c.duration_minutes)}) bij ${VENUE}. Wie eerst bevestigt, speelt! ${appUrl()}#d=${c.day}`;
+const matchText = m => `✅ Wedstrijd vastgelegd! ${m.c?.name} tegen ${m.o?.name} op ${nice(m.day)} om ${hhmm(m.kickoff)} (${durName(m.call?.duration_minutes || 60)}) bij ${VENUE}.`;
 
 const A = {
-  go(s){ ui.err=''; if(s!=='login') ui.info=''; if(s==='app'){ ui.sheet=null; ui.screen='app'; render(); return } ui.screen=s; window.scrollTo(0,0); render() },
+  go(s){ ui.err=''; if(s!=='login') ui.info=''; if(s==='app'){ ui.screen='app'; render(); return } ui.screen=s; window.scrollTo(0,0); render() },
   tab(t){
     ui.tab=t; ui.screen='app'; ui.sheet=null; window.scrollTo(0,0); render();
-    if(t==='board') run(async()=>{ await Promise.all([loadRanking(), loadStats([me()]), loadMatches()]); refresh() });
-    if(t==='chat') run(async()=>{ await loadChats(); refresh() });
     if(t==='admin') run(async()=>{ await loadAdmin(); refresh() });
-    if(t==='calls') run(async()=>{ await Promise.all([loadCalls(), loadMatches()]); refresh() });
+    else run(async()=>{ await loadAll(); refresh() });
   },
-  levelFilter(v){ ui.level = v; refresh() },
-  adminMonths(v){ ui.adminMonths = +v; run(async()=>{ await loadAdmin(); refresh() }) },
+  day(d){ pickDay(d); ui.showMonth = false; refresh() },
+  month(d){ ui.m += +d; if(ui.m<0){ui.m=11;ui.y--} if(ui.m>11){ui.m=0;ui.y++} refresh() },
+  toggleMonth(){ ui.showMonth = !ui.showMonth; refresh() },
+  dur(v){ ui.dur = +v; refresh() },
+  time(t){ ui.time = ui.time === t ? null : t; refresh() },
+  searchOpponent(){
+    if(!ui.time) return;
+    const day = ui.date, time = ui.time, dur = ui.dur;
+    run(async()=>{
+      await q(sb.rpc('search_opponent', {p_day:day, p_kickoff:time, p_duration:dur}));
+      ui.time = null; await loadAll(); refresh();
+      const c = st.calls.find(x => x.team_id === me() && x.day === day && hhmm(x.kickoff) === time) || {day, kickoff:time, duration_minutes:dur};
+      shareSheet('Je zoekt een tegenstander!', `Alle teams krijgen een melding. Deel het ook in jullie WhatsApp-groepen:`, callText(c));
+    });
+  },
+  acceptCall(id){
+    const c = st.calls.find(x => x.id === id);
+    if(!c || !confirm(`Bevestigen dat ${st.team.name} speelt tegen ${c.team?.name} op ${nice(c.day)} om ${hhmm(c.kickoff)} (${durName(c.duration_minutes)})?`)) return;
+    run(async()=>{
+      try{ await q(sb.rpc('accept_call', {p_call:id})) }
+      catch(e){ await loadAll(); refresh(); throw e }
+      await loadAll(); refresh();
+      const m = st.matches.find(x => x.call_id === id);
+      if(m) celebrate(m);
+    });
+  },
+  removeCall(id){
+    if(!confirm('Deze zoekopdracht verwijderen?')) return;
+    run(async()=>{ await q(sb.rpc('cancel_call', {p_call:id})); await loadAll(); refresh(); toast('Zoekopdracht verwijderd') });
+  },
+  cancelMatch(id){
+    const m = st.matches.find(x => x.id === id), o = other(m);
+    if(!confirm(`De wedstrijd tegen ${o?.name} op ${nice(m.day)} annuleren? Het andere team krijgt een melding.`)) return;
+    run(async()=>{ await q(sb.rpc('cancel_match', {p_match:id})); await loadAll(); refresh(); toast('Wedstrijd geannuleerd') });
+  },
+  shareCall(id){ const c = st.calls.find(x => x.id === id); if(c) shareWA(callText(c)) },
+  shareMatch(id){ const m = st.matches.find(x => x.id === id); if(m) shareWA(matchText(m)) },
+  shareText(_, el){ shareWA(el.dataset.text) },
+  editTeam(){ newDraft(); ui.screen='team'; window.scrollTo(0,0); render() },
+  count(d){ draft.count = Math.max(1, Math.min(30, draft.count + +d)); document.getElementById('count').textContent = draft.count },
+  saveTeam(){
+    let first = null;
+    const mark = (el,bad) => { el.classList.toggle('invalid',bad); if(bad&&!first) first=el };
+    mark(document.getElementById('f-tname'), !draft.name.trim());
+    mark(document.getElementById('f-level'), !draft.level);
+    const err = document.getElementById('teamErr');
+    if(first){ err.textContent='Vul de velden in het rood in.'; first.scrollIntoView({behavior:'smooth',block:'center'}); return }
+    err.textContent='';
+    run(async()=>{
+      const logoUrl = draft.logo?.startsWith('data:') ? await uploadImage(draft.logo,'logo') : (draft.logo || null);
+      const row = {name:draft.name.trim(), level:draft.level, player_count:draft.count, logo_url:logoUrl};
+      if(st.team) await q(sb.from('teams').update(row).eq('id', me()));
+      else await q(sb.from('teams').insert({...row, province:DEFAULT_PROVINCE}));
+      toast('Team opgeslagen'); ui.tab='planning';
+      await route();
+    });
+  },
   logout(){ run(async()=>{
     if(channel){ sb.removeChannel(channel); channel=null }
     await removePush();
     st.user = null;
     await sb.auth.signOut();
-    resetState(); ui.tab='calendar'; ui.info=''; ui.err='';
+    resetState(); ui.tab='planning'; ui.info=''; ui.err='';
     route();
   })},
-  pickProv(id){
-    st.province = id; try{ localStorage.setItem('fairplay.province', id) }catch(e){}
-    if(!st.team){ newDraft(); ui.screen='team'; render(); return }
-    run(async()=>{ await q(sb.from('teams').update({province:id}).eq('id', me())); toast('Province changed'); await route() });
-  },
-  editTeam(){ newDraft(); ui.sheet=null; ui.screen='team'; window.scrollTo(0,0); render() },
-  addPlayer(){ draft.players.push({first:'',last:'',photo:null}); render() },
-  rmPlayer(i){ draft.players.splice(+i,1); render() },
-  saveTeam(){
-    let first=null;
-    const mark=(el,bad)=>{ el.classList.toggle('invalid',bad); if(bad&&!first) first=el };
-    mark(document.getElementById('logoBox'), !draft.logo);
-    mark(document.getElementById('f-tname'), !draft.name.trim());
-    mark(document.getElementById('f-level'), !draft.level);
-    document.querySelectorAll('[data-req]').forEach(el=>mark(el,!el.value.trim()));
-    const err = document.getElementById('teamErr');
-    if(first){ err.textContent='Fill in all fields marked in red.'; first.scrollIntoView({behavior:'smooth',block:'center'}); return }
-    err.textContent='';
-    run(async()=>{
-      const logoUrl = draft.logo.startsWith('data:') ? await uploadImage(draft.logo,'logo') : draft.logo;
-      const hall = draft.hall.trim() || null;
-      const row = {name:draft.name.trim(), province:st.province, logo_url:logoUrl, level:draft.level, hall_address:hall};
-      if(!hall) Object.assign(row, {lat:null, lng:null});
-      else if(hall !== st.team?.hall_address || st.team?.lat == null){
-        const pos = await geocode(hall);
-        Object.assign(row, pos || {lat:null, lng:null});
-        if(!pos) toast('Saved, but the hall address was not found on the map — distances will not be shown.', true);
-      }
-      const team = st.team ? await q(sb.from('teams').update(row).eq('id', me()).select().single())
-                           : await q(sb.from('teams').insert(row).select().single());
-      const players = await Promise.all(draft.players.map(async (p,i)=>({
-        team_id:team.id, position:i, first_name:p.first.trim(), last_name:p.last.trim(),
-        photo_url: p.photo?.startsWith('data:') ? await uploadImage(p.photo,'p'+i) : (p.photo || null) })));
-      await q(sb.from('players').upsert(players, {onConflict:'team_id,position'}));
-      await q(sb.from('players').delete().eq('team_id', team.id).gte('position', players.length));
-      try{ localStorage.removeItem('fairplay.province') }catch(e){}
-      if(!document.querySelector('.toast.error')) toast('Team saved');
-      ui.tab='calendar';
-      await route();
-    });
-  },
-  month(d){
-    ui.m += +d; if(ui.m<0){ui.m=11;ui.y--} if(ui.m>11){ui.m=0;ui.y++}
-    refresh(); run(async()=>{ await Promise.all([loadMonth(), loadMatches()]); refresh() });
-  },
-  day(date){ openSheet({type:'day', date}) },
-  close(){ ui.sheet=null; st.thread=null; renderSheet(); refresh() },
-  backdrop(_,el,e){ if(e.target===el) A.close() },
-  togglePlace(date){ run(async()=>{
-    if(st.myAvail.has(date)){ await q(sb.from('availability').delete().eq('team_id', me()).eq('day', date)); toast('Removed from this day') }
-    else { await q(sb.from('availability').insert({team_id:me(), day:date})); toast('Your team is placed') }
-    await loadMonth(); refresh();
-  })},
-  challenge(arg){
-    const [date,id] = arg.split('|');
-    cform = {kickoff:'', host: st.team.hall_address ? 'me' : '', venue: st.team.hall_address || ''};
-    openSheet({type:'challenge', date, id});
-  },
-  cfHost(v){
-    const t = ui.sheet.type==='details' ? other(st.matches.find(x=>x.id===ui.sheet.mid)) : st.teams[ui.sheet.id];
-    cform.host = v;
-    cform.venue = v==='me' ? (st.team.hall_address || '') : v==='them' ? (st.teams[t.id]?.hall_address || '') : '';
-    renderSheet();
-  },
-  sendChallenge(arg){ const [date,id] = arg.split('|'); run(async()=>{
-    const host = cform.host==='me' ? me() : cform.host==='them' ? id : null;
-    await q(sb.rpc('challenge', {p_opponent:id, p_day:date, p_kickoff:cform.kickoff || null, p_venue:host ? cform.venue : null, p_host:host}));
-    await loadMatches();
-    ui.sheet = {type:'day', date}; refresh();
-    toast(`Request sent to ${st.teams[id]?.name || 'the team'}`);
-  })},
-  editDetails(mid){
-    const m = st.matches.find(x=>x.id===mid);
-    cform = {kickoff: hhmm(m.kickoff), host: m.host===me() ? 'me' : m.host ? 'them' : '', venue: m.venue || ''};
-    openSheet({type:'details', mid});
-  },
-  saveDetails(mid){ run(async()=>{
-    const m = st.matches.find(x=>x.id===mid);
-    const host = cform.host==='me' ? me() : cform.host==='them' ? otherId(m) : null;
-    await q(sb.rpc('update_match_details', {p_match:mid, p_kickoff:cform.kickoff || null, p_venue:host ? cform.venue : '', p_host:host}));
-    await loadMatches(); ui.sheet=null; refresh(); toast('Time & place saved');
-  })},
-  respond(arg){ const [mid, yes] = arg.split('|'); run(async()=>{
-    await q(sb.rpc('respond', {p_match:mid, p_accept: yes==='1'}));
-    await Promise.all([loadMatches(), loadMonth(), loadCalls()]);
-    const m = st.matches.find(x=>x.id===mid);
-    if(yes==='1' && m?.status==='accepted'){ ui.sheet=null; refresh(); celebrate(m) }
-    else if(yes==='1'){ refresh(); toast(`Accepted — waiting for ${other(m).name} to accept too`) }
-    else { toast('Request declined'); refresh() }
-  })},
-  cancelMatch(mid){
-    const m = st.matches.find(x=>x.id===mid), o = other(m);
-    const what = m.status==='pending' ? `Withdraw your request to ${o.name}?` : `Cancel the friendly against ${o.name} on ${nice(m.day)}?\n\nCancelling a planned friendly is shown on your team's record.`;
-    if(!confirm(what)) return;
-    run(async()=>{ await q(sb.rpc('cancel_match', {p_match:mid})); await Promise.all([loadMatches(), loadMonth()]); toast(m.status==='pending'?'Request withdrawn':'Friendly cancelled'); refresh() });
-  },
-  noShow(mid){
-    const o = other(st.matches.find(x=>x.id===mid));
-    if(!confirm(`Report that ${o.name} did not show up?\n\nThis is shown on their team page. Only do this if they really did not come.`)) return;
-    run(async()=>{ await q(sb.rpc('report_no_show', {p_match:mid})); await loadMatches(); toast('No-show reported'); refresh() });
-  },
-  chat(id){
-    st.thread = null; ui.sheet = {type:'chat', id}; refresh();
-    run(async()=>{
-      if(!st.teams[id]) remember(await q(sb.from('teams').select(TCOLS).eq('id', id).single()));
-      const msgs = await q(sb.from('messages').select('id,sender,recipient,body,created_at')
-        .or(`and(sender.eq.${me()},recipient.eq.${id}),and(sender.eq.${id},recipient.eq.${me()})`)
-        .order('created_at').limit(500));
-      if(ui.sheet?.type!=='chat' || ui.sheet.id!==id) return;
-      st.thread = {id, msgs};
-      await q(sb.rpc('mark_read', {p_from:id}));
-      st.convos.forEach(c=>{ if(c.id===id) c.unread=false });
-      refresh();
-      document.getElementById('msgIn')?.focus();
-    });
-  },
-  teamPage(id){
-    st.teamPage = null; openSheet({type:'team', id});
-    run(async()=>{
-      const t = await q(sb.from('teams').select(`${TCOLS}, players(*)`).eq('id', id).single());
-      t.players.sort((a,b)=>a.position-b.position);
-      const sea = season();
-      const [, g] = await Promise.all([loadStats([id]),
-        q(sb.from('goals').select('player_id, goals, match:matches!inner(status,day)').eq('team_id', id)
-          .eq('match.status', 'played').gte('match.day', sea.from).lte('match.day', sea.to))]);
-      t.goals = {}; g.forEach(r => { if(r.player_id) t.goals[r.player_id] = (t.goals[r.player_id]||0) + r.goals });
-      st.teamPage = t; remember({...t, players:undefined});
-      if(ui.sheet?.type==='team' && ui.sheet.id===id) renderSheet();
-    });
-  },
-  shareTeam(id){
-    const t = st.teamPage?.id===id ? st.teamPage : st.teams[id];
-    shareWA(`Check out ${t.name} on Fair Play — futsal friendlies in ${prov(t.province).name}: ${appUrl()}#team=${id}`);
-  },
-  newCall(){ cform = {day:'', kickoff:'', hasHall: !!st.team.hall_address, venue: st.team.hall_address || '', note:''}; openSheet({type:'newCall'}) },
-  cfHall(v){ cform.hasHall = v==='1'; if(cform.hasHall && !cform.venue) cform.venue = st.team.hall_address || ''; renderSheet() },
-  postCall(){
-    const bad = !cform.day || cform.day < todayIso();
-    document.getElementById('f-cday').classList.toggle('invalid', bad);
-    if(bad) return;
-    run(async()=>{
-      await q(sb.from('calls').insert({team_id:me(), day:cform.day, kickoff:cform.kickoff || null, has_hall:cform.hasHall,
-        venue: cform.hasHall ? (cform.venue.trim() || null) : null, note: cform.note.trim() || null}));
-      await loadCalls(); ui.sheet=null; refresh(); toast('Your call is posted');
-    });
-  },
-  joinCall(id){ run(async()=>{
-    const c = st.calls.find(x=>x.id===id);
-    await q(sb.rpc('respond_to_call', {p_call:id}));
-    await loadMatches(); refresh();
-    toast(`Request sent to ${st.teams[c.team_id]?.name || 'the team'}`);
-  })},
-  cancelCall(id){
-    if(!confirm('Cancel this open call? Teams that responded will no longer be able to join.')) return;
-    run(async()=>{
-      await q(sb.from('calls').update({status:'cancelled'}).eq('id', id));
-      const pend = st.matches.filter(m => m.call_id===id && m.status==='pending');
-      for(const m of pend) await q(sb.rpc('respond', {p_match:m.id, p_accept:false}));
-      await Promise.all([loadCalls(), loadMatches()]); refresh(); toast('Call cancelled');
-    });
-  },
-  shareCall(id){
-    const c = st.calls.find(x=>x.id===id), t = st.teams[c.team_id];
-    shareWA(`${t.name} is looking for a futsal friendly on ${nice(c.day)}${c.kickoff?' at '+hhmm(c.kickoff):''}${c.has_hall&&c.venue?' in '+c.venue:''}. Interested? ${appUrl()}#call=${id}`);
-  },
-  result(mid){
-    const m = st.matches.find(x=>x.id===mid);
-    res = {my:0, their:0, stars: st.rated.get(mid) || 0, bad:false, scorers: m.status==='accepted' ? {} : null};
-    openSheet({type:'result', mid});
-    if(!res.scorers) run(async()=>{
-      const rows = await q(sb.from('goals').select('player_id,goals').eq('match_id', mid).eq('team_id', me()));
-      res.scorers = {}; rows.forEach(r => { if(r.player_id) res.scorers[r.player_id] = r.goals });
-      if(ui.sheet?.type==='result' && ui.sheet.mid===mid) renderSheet();
-    });
-  },
-  score(arg){
-    const [k,d] = arg.split('|'); res[k] = Math.max(0, Math.min(99, res[k] + +d));
-    if(k==='my'){ // never more scorers than goals
-      let over = Object.values(res.scorers||{}).reduce((a,b)=>a+b,0) - res.my;
-      for(const id of Object.keys(res.scorers||{}).reverse()){ while(over>0 && res.scorers[id]>0){ res.scorers[id]--; over-- } }
-    }
-    renderSheet();
-  },
-  goal(arg){ const [id,d] = arg.split('|'); res.scorers[id] = Math.max(0, (res.scorers[id]||0) + +d); if(!res.scorers[id]) delete res.scorers[id]; renderSheet() },
-  rate(n){ res.stars = +n; res.bad=false; renderSheet() },
-  saveResult(mid){
-    if(!res.stars){ res.bad=true; renderSheet(); return }
-    const m = st.matches.find(x=>x.id===mid);
-    run(async()=>{
-      if(m.status==='result_pending') await q(sb.rpc('confirm_result', {p_match:mid, p_stars:res.stars}));
-      else await q(sb.rpc('submit_result', {p_match:mid, p_my_score:res.my, p_their_score:res.their, p_stars:res.stars}));
-      if(res.scorers){
-        const list = Object.entries(res.scorers).filter(([,n])=>n>0).map(([player_id, goals])=>({player_id, goals}));
-        await q(sb.rpc('set_scorers', {p_match:mid, p_scorers:list}));
-      }
-      ui.sheet=null;
-      toast(m.status==='result_pending' ? 'Score confirmed' : m.status==='played' ? 'Rating saved' : `Score sent — ${other(m).name} will confirm it`);
-      await loadMatches();
-      if(ui.tab==='board') await Promise.all([loadStats([me()]), loadRanking()]);
-      refresh();
-    });
-  },
-  disputeResult(mid){
-    if(!confirm('Reject this score? It will be removed and you can agree on the right score in the chat.')) return;
-    run(async()=>{ await q(sb.rpc('dispute_result', {p_match:mid})); ui.sheet=null; await loadMatches(); refresh(); toast('Score rejected') });
-  },
   enableNotif(){
-    if(isIOS() && !isStandalone()) return toast('On iPhone: tap Share → "Add to Home Screen", open Fair Play from that icon, then turn on notifications.', true);
-    if(!notifSupported()) return toast('Notifications are not supported in this browser.', true);
+    if(isIOS() && !isStandalone()) return toast('Op iPhone: tik in Safari op Deel → "Zet op beginscherm", open Fair Play via dat icoon en zet dan de meldingen aan.', true);
+    if(!notifSupported()) return toast('Meldingen worden niet ondersteund in deze browser.', true);
     Notification.requestPermission().then(async p => {
-      if(p !== 'granted'){ toast('Notifications are blocked — allow them in your phone or browser settings', true); return refresh() }
+      if(p !== 'granted'){ toast('Meldingen zijn geblokkeerd — sta ze toe in de instellingen.', true); return refresh() }
       const ok = await savePush();
-      toast(ok ? 'Notifications are on — also when Fair Play is closed' : 'Notifications are on while Fair Play is open');
+      toast(ok ? 'Meldingen staan aan — ook als Fair Play gesloten is' : 'Meldingen staan aan zolang Fair Play open staat');
       refresh();
     });
   },
   changePw(){ openSheet({type:'password'}) },
   deleteAccount(){
-    if(!confirm('Delete your account?\n\nYour team, players, chats and matches will be removed for good.')) return;
-    if((prompt('Type DELETE to confirm') || '').trim().toUpperCase() !== 'DELETE') return toast('Account not deleted');
+    if(!confirm('Je account verwijderen?\n\nJe team, zoekopdrachten en wedstrijden worden definitief verwijderd.')) return;
+    if((prompt('Typ VERWIJDER om te bevestigen') || '').trim().toUpperCase() !== 'VERWIJDER') return toast('Account niet verwijderd');
     run(async()=>{
       const uid = st.user.id;
       try{
         const files = await q(sb.storage.from('media').list(uid, {limit:1000}));
         if(files.length) await sb.storage.from('media').remove(files.map(f => `${uid}/${f.name}`));
-      }catch(e){ console.warn('could not remove photos', e) }
+      }catch(e){}
+      await removePush();
       await q(sb.rpc('delete_my_account'));
       if(channel){ sb.removeChannel(channel); channel=null }
       st.user = null;
       await sb.auth.signOut().catch(()=>{});
-      try{ localStorage.removeItem('fairplay.province') }catch(e){}
-      resetState(); ui.tab='calendar'; await route();
-      toast('Your account has been deleted');
+      resetState(); ui.tab='planning'; await route();
+      toast('Je account is verwijderd');
     });
   },
+  adminMonths(v){ ui.adminMonths = +v; run(async()=>{ await loadAdmin(); refresh() }) },
+  close(){ ui.sheet=null; renderSheet() },
+  backdrop(_,el,e){ if(e.target===el) A.close() },
 };
 
+function shareSheet(title, text, waText){
+  const el = document.createElement('div'); el.className = 'overlay';
+  el.innerHTML = `<div class="sheet"><div class="sheet-head"><h2>${esc(title)}</h2></div>
+    <p class="subtle">${esc(text)}</p>
+    <div class="push"><button class="btn btn-wa btn-block" id="sh-wa">${I.wa}Deel via WhatsApp</button>
+    <button class="btn btn-outline btn-block" id="sh-close">Sluiten</button></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector('#sh-wa').onclick = () => { shareWA(waText); el.remove() };
+  el.querySelector('#sh-close').onclick = () => el.remove();
+  el.onclick = e => { if(e.target === el) el.remove() };
+}
 const celebrated = new Set();
 function celebrate(m){
   if(celebrated.has(m.id)) return;
   celebrated.add(m.id);
   const o = other(m), t = st.team;
   const el = document.createElement('div'); el.className='match-pop';
-  el.innerHTML = `<h1>IT'S A MATCH!</h1><div class="vs">${logo(t,84)}<em>VS</em>${logo(o,84)}</div>
-    <p>${esc(t.name)} plays ${esc(o.name)} on ${nice(m.day)}${m.kickoff?' at '+hhmm(m.kickoff):''}.</p>
-    <div class="acts"><button class="btn btn-primary" id="mp-chat">Open chat</button><button class="btn btn-outline" id="mp-close">Back</button></div>`;
+  el.innerHTML = `<h1>MATCH!</h1><div class="vs">${logo(t,84)}<em>VS</em>${logo(o,84)}</div>
+    <p><b>${esc(t.name)}</b> speelt tegen <b>${esc(o?.name)}</b><br>${nice(m.day)} om ${hhmm(m.kickoff)} · ${durName(m.call?.duration_minutes || 60)} · ${esc(VENUE)}</p>
+    <div class="acts"><button class="btn btn-wa btn-block" id="mp-wa">${I.wa}Deel via WhatsApp</button><button class="btn btn-outline btn-block" id="mp-close">Sluiten</button></div>`;
   document.body.appendChild(el);
   const done = () => { el.remove(); document.querySelectorAll('.confetti').forEach(c=>c.remove()) };
   el.querySelector('#mp-close').onclick = done;
-  el.querySelector('#mp-chat').onclick = () => { done(); A.chat(o.id) };
+  el.querySelector('#mp-wa').onclick = () => { shareWA(matchText(m)); done() };
   for(let i=0;i<90;i++){
     const c = document.createElement('i'); c.className='confetti';
     c.style.left = Math.random()*100+'vw';
-    c.style.background = ['#C6F432','#EEF5EF','#5EE2A0','#FFB84D'][i%4];
+    c.style.background = ['#e3262f','#ffffff','#22c55e','#f59e0b'][i%4];
     c.style.animationDuration = (1.6+Math.random()*1.6)+'s';
     c.style.animationDelay = Math.random()*.5+'s';
     document.body.appendChild(c); setTimeout(()=>c.remove(), 4000);
@@ -1626,48 +1012,29 @@ function celebrate(m){
 /* ================= events ================= */
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]'); if(!el) return;
-  if(busyN && el.dataset.act!=='close' && el.dataset.act!=='backdrop') return;   // ignore double taps while saving
-  const fn = A[el.dataset.act]; if(fn) fn(el.dataset.arg, el, e);
+  if(busyN && !['close','backdrop'].includes(el.dataset.act)) return;   // ignore double taps while saving
+  const fn = A[el.dataset.act]; if(fn){ e.preventDefault(); fn(el.dataset.arg, el, e) }
 });
 document.addEventListener('input', e => {
-  const c = e.target.dataset.cf;
-  if(c != null && cform){ cform[c] = e.target.value; return }
   const k = e.target.dataset.draft; if(k==null || !draft) return;
-  if(['name','level','hall'].includes(k)) draft[k] = e.target.value;
-  else { const [i,f] = k.split('.'); draft.players[+i][f] = e.target.value }
-  const holder = e.target.closest('.field') || e.target;
-  if(e.target.value.trim()) holder.classList.remove('invalid');
+  draft[k] = e.target.value;
+  const holder = e.target.closest('.field'); if(holder && e.target.value.trim()) holder.classList.remove('invalid');
 });
 document.addEventListener('change', async e => {
   if(e.target.dataset.draft === 'level'){ draft.level = e.target.value; e.target.closest('.field').classList.toggle('invalid', !draft.level); return }
-  const k = e.target.dataset.file, file = e.target.files?.[0]; if(!k || !file) return;
-  try{
-    const data = await readImg(file, k==='logo'?320:200);
-    if(k==='logo') draft.logo = data; else draft.players[+k.slice(1)].photo = data;
-    render();
-  }catch(err){ toast('Could not read that image', true) }
+  const file = e.target.files?.[0]; if(e.target.dataset.file !== 'logo' || !file) return;
+  try{ draft.logo = await readImg(file, 320); render() }catch(err){ toast('Kan deze afbeelding niet lezen', true) }
 });
 document.addEventListener('submit', e => {
   e.preventDefault();
   const form = e.target, f = form.dataset.form;
-  if(f==='msg'){
-    const inp = document.getElementById('msgIn'), body = inp.value.trim(); if(!body || !st.thread) return;
-    const id = ui.sheet.id; inp.value = '';
-    run(async()=>{
-      const row = await q(sb.from('messages').insert({sender:me(), recipient:id, body}).select('id,sender,recipient,body,created_at').single());
-      if(st.thread?.id===id && !st.thread.msgs.some(x=>x.id===row.id)) st.thread.msgs.push(row);
-      renderSheet(); document.getElementById('msgIn')?.focus();
-      loadChats().catch(()=>{});
-    });
-    return;
-  }
   if(busyN) return;
-  const err = form.querySelector('.form-error'); err.textContent='';
+  const err = form.querySelector('.form-error'); if(err) err.textContent = '';
   if(f==='changepw' || f==='newpw'){
     const pw = checkPw(form); if(!pw) return;
     run(async()=>{
       try{ await q(sb.auth.updateUser({password:pw})) }catch(x){ err.textContent = niceErr(x); return }
-      toast('Password saved');
+      toast('Wachtwoord opgeslagen');
       if(f==='newpw'){ ui.err=''; await route() } else { ui.sheet=null; renderSheet() }
     });
     return;
@@ -1679,7 +1046,7 @@ document.addEventListener('submit', e => {
     if(badE) return;
     run(async()=>{
       try{ await q(sb.auth.resetPasswordForEmail(ev, {redirectTo: appUrl()})) }catch(x){ err.textContent = niceErr(x); return }
-      ui.info = `If there is an account for ${ev}, we sent a link to choose a new password. Check your inbox (and spam).`;
+      ui.info = `Als er een account is voor ${ev}, kreeg je een link om een nieuw wachtwoord te kiezen. Kijk ook in je spam.`;
       ui.err = ''; render();
     });
     return;
@@ -1698,8 +1065,8 @@ document.addEventListener('submit', e => {
       } else {
         const {data, error} = await sb.auth.signUp({email:ev, password:pv, options:{emailRedirectTo: appUrl()}});
         if(error) throw error;
-        if(!data.session){        // email confirmation is switched on in Supabase
-          ui.info = `We sent a confirmation link to ${ev}. Open it, then log in here.`;
+        if(!data.session){
+          ui.info = `We stuurden een bevestigingslink naar ${ev}. Open die en log daarna hier in.`;
           ui.err = ''; ui.screen = 'login'; render(); return;
         }
         st.user = data.user;
@@ -1711,10 +1078,8 @@ document.addEventListener('submit', e => {
   })();
 });
 document.addEventListener('keydown', e => { if(e.key==='Escape' && ui.sheet) A.close() });
-// Coming back to the app (e.g. reopening it on the phone): fetch anything missed while away.
 document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState==='visible' && ui.screen==='app' && st.team && !busyN)
-    run(async()=>{ await loadAll(); refresh() });
+  if(document.visibilityState==='visible' && ui.screen==='app' && st.team && !busyN) run(async()=>{ await loadAll(); refresh() });
 });
 
 /* ================= start ================= */
@@ -1729,7 +1094,7 @@ document.addEventListener('visibilitychange', () => {
   st.user = session?.user || null;
   if(recovering && st.user){ ui.screen = 'newpw'; history.replaceState(null, '', appUrl()); render(); return }
   if(LINK_ERROR){
-    ui.screen = 'login'; ui.err = decodeURIComponent(LINK_ERROR.replace(/\+/g,' ')) + ' — request a new link.';
+    ui.screen = 'login'; ui.err = decodeURIComponent(LINK_ERROR.replace(/\+/g,' ')) + ' — vraag een nieuwe link aan.';
     history.replaceState(null, '', appUrl()); render(); return;
   }
   route();

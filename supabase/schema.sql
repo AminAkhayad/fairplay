@@ -30,6 +30,10 @@ alter table public.teams add constraint teams_level_check check (level is null o
   ('recreational','provincial-4','provincial-3','provincial-2','provincial-1','national'));
 alter table public.teams drop constraint if exists teams_hall_check;
 alter table public.teams add constraint teams_hall_check check (hall_address is null or char_length(hall_address) <= 200);
+alter table public.teams add column if not exists player_count smallint;
+alter table public.teams drop constraint if exists teams_player_count_check;
+alter table public.teams add constraint teams_player_count_check check (player_count is null or player_count between 1 and 30);
+alter table public.teams alter column logo_url drop not null;   -- logo is optional now
 create unique index if not exists teams_unique_name on public.teams (province, lower(btrim(name)));
 
 create table if not exists public.players (
@@ -63,6 +67,10 @@ create table if not exists public.calls (
   created_at  timestamptz not null default now()
 );
 create index if not exists calls_day on public.calls (day, status);
+alter table public.calls add column if not exists duration_minutes smallint not null default 60;
+alter table public.calls drop constraint if exists calls_duration_check;
+alter table public.calls add constraint calls_duration_check check (duration_minutes in (60, 90, 120));
+create unique index if not exists calls_one_open_per_slot on public.calls (team_id, day, kickoff) where status = 'open';
 
 create table if not exists public.matches (
   id                uuid primary key default gen_random_uuid(),
@@ -372,6 +380,54 @@ begin
     returning id into new_id;
   return new_id;
 end $$;
+
+-- Search an opponent: your team is free on this day/time and looks for a match.
+-- Every other team gets a notification; the first team that confirms plays.
+create or replace function public.search_opponent(p_day date, p_kickoff time, p_duration int) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_team(); new_id uuid;
+begin
+  if me is null then raise exception 'Maak eerst je team aan'; end if;
+  if p_day < current_date then raise exception 'Deze dag is al voorbij'; end if;
+  if p_kickoff is null then raise exception 'Kies een uur'; end if;
+  if p_duration not in (60, 90, 120) then raise exception 'Kies een duur van 1u, 1u30 of 2u'; end if;
+  if public.booked(me, me, p_day) then raise exception 'Je team speelt op deze dag al een wedstrijd'; end if;
+  if exists (select 1 from calls where team_id = me and day = p_day and kickoff = p_kickoff and status = 'open') then
+    raise exception 'Je zoekt op dit uur al een tegenstander';
+  end if;
+  insert into calls (team_id, day, kickoff, duration_minutes) values (me, p_day, p_kickoff, p_duration)
+    returning id into new_id;
+  return new_id;
+end $$;
+
+-- Confirm ("Bevestig") another team's search: the match is on right away.
+-- First come, first served: the row lock makes sure only one team can confirm.
+create or replace function public.accept_call(p_call uuid) returns uuid
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_team(); c calls; new_id uuid;
+begin
+  if me is null then raise exception 'Maak eerst je team aan'; end if;
+  select * into c from calls where id = p_call for update;
+  if c.id is null or c.status <> 'open' then raise exception 'Te laat: een ander team heeft al bevestigd'; end if;
+  if c.team_id = me then raise exception 'Dit is je eigen zoekopdracht'; end if;
+  if c.day < current_date then raise exception 'Deze dag is al voorbij'; end if;
+  if public.booked(me, c.team_id, c.day) then raise exception 'Een van beide teams speelt die dag al'; end if;
+  update calls set status = 'closed' where id = c.id;
+  insert into matches (day, challenger, opponent, status, kickoff, call_id)
+    values (c.day, c.team_id, me, 'accepted', c.kickoff, c.id) returning id into new_id;
+  -- both teams are booked that day: close their other searches and requests
+  update calls set status = 'closed' where day = c.day and status = 'open' and team_id in (me, c.team_id);
+  update matches set status = 'declined' where day = c.day and status = 'pending'
+    and (me in (challenger, opponent) or c.team_id in (challenger, opponent));
+  delete from availability where day = c.day and team_id in (me, c.team_id);
+  return new_id;
+end $$;
+
+-- Remove ("Verwijder") your own search.
+create or replace function public.cancel_call(p_call uuid) returns void
+language sql security definer set search_path = public as $$
+  update calls set status = 'cancelled' where id = p_call and team_id = public.my_team() and status = 'open'
+$$;
 
 -- Accept or decline a challenge you received.
 -- For a suggested match (two left-over teams paired by Fair Play) both teams must accept.
@@ -712,6 +768,9 @@ begin
     'public.set_scorers(uuid, jsonb)',
     'public.season_scorers(text, date, date, int)',
     'public.is_admin()',
+    'public.search_opponent(date, time, int)',
+    'public.accept_call(uuid)',
+    'public.cancel_call(uuid)',
     'public.save_push_subscription(text, text, text)',
     'public.remove_push_subscription(text)',
     'public.admin_stats(int)']
@@ -756,5 +815,9 @@ begin
   if not exists (select 1 from pg_publication_tables
                  where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'matches') then
     alter publication supabase_realtime add table public.matches;
+  end if;
+  if not exists (select 1 from pg_publication_tables
+                 where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'calls') then
+    alter publication supabase_realtime add table public.calls;
   end if;
 end $$;
