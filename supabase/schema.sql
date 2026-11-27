@@ -31,6 +31,10 @@ alter table public.teams add constraint teams_level_check check (level is null o
 alter table public.teams drop constraint if exists teams_hall_check;
 alter table public.teams add constraint teams_hall_check check (hall_address is null or char_length(hall_address) <= 200);
 alter table public.teams add column if not exists player_count smallint;
+-- rank 1 (beginner) – 10 (top level), chosen when the account is created
+alter table public.teams add column if not exists rank smallint;
+alter table public.teams drop constraint if exists teams_rank_check;
+alter table public.teams add constraint teams_rank_check check (rank is null or rank between 1 and 10);
 alter table public.teams drop constraint if exists teams_player_count_check;
 alter table public.teams add constraint teams_player_count_check check (player_count is null or player_count between 1 and 30);
 alter table public.teams alter column logo_url drop not null;   -- logo is optional now
@@ -735,7 +739,7 @@ begin
                      from (select t.province p, count(distinct t.id) tc, count(distinct bp.id) bc
                            from teams t left join bp on t.id in (bp.challenger, bp.opponent) group by 1) x),
     'per_level', (select jsonb_agg(jsonb_build_object('level', l, 'teams', tc, 'bookings', bc) order by bc desc, tc desc)
-                  from (select coalesce(t.level, 'unknown') l, count(distinct t.id) tc, count(distinct bp.id) bc
+                  from (select coalesce('rank-' || t.rank, t.level, 'unknown') l, count(distinct t.id) tc, count(distinct bp.id) bc
                         from teams t left join bp on t.id in (bp.challenger, bp.opponent) group by 1) x),
     'top_teams', (select coalesce(jsonb_agg(jsonb_build_object('name', name, 'province', province, 'bookings', n) order by n desc, name), '[]'::jsonb)
                   from (select t.name, t.province, count(*) n from bp join teams t on t.id in (bp.challenger, bp.opponent)

@@ -184,6 +184,19 @@ select.input option{background:var(--surface);color:var(--text)}
 .check.invalid span{color:var(--danger)}
 .field .check{display:flex;font-weight:400;font-size:13.5px;margin-bottom:0}
 .field .logo-up{display:flex;margin-bottom:0;font-weight:500}
+.ranks{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.rank{height:52px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.rank b{font-size:18px;font-weight:800}
+.rank small{font-size:10px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.rank:hover{border-color:#3a4658}
+.rank.on{background:rgba(227,38,47,.12);border-color:var(--accent)}
+.rank.on b,.rank.on small{color:var(--accent)}
+.invalid .ranks .rank{border-color:rgba(239,68,68,.6)}
+.rank-scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:6px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two-col .field{margin-top:16px}
+.phone-row{display:flex;gap:8px}
+.phone-row select.input{width:104px;flex:none}
 .linkbtn{color:var(--accent);font-weight:600;font-size:14px}
 .welcome{justify-content:center;text-align:center}
 .welcome .hero{margin:auto 0;display:flex;flex-direction:column;align-items:center}
@@ -304,7 +317,9 @@ const LEVELS = [
   ['recreational','Recreatief'], ['provincial-4','4e Provinciaal'], ['provincial-3','3e Provinciaal'],
   ['provincial-2','2e Provinciaal'], ['provincial-1','1e Provinciaal'], ['national','Nationaal'],
 ];
-const levelName = l => (LEVELS.find(x => x[0] === l) || [,''])[1];
+const levelName = l => /^rank-\d+$/.test(l || '') ? 'Rank ' + l.slice(5) : (LEVELS.find(x => x[0] === l) || [,''])[1];
+const RANK_HINT = {1:'Beginner', 5:'Gemiddeld', 10:'Top'};
+const COUNTRIES = [['+32','🇧🇪 +32'],['+31','🇳🇱 +31'],['+33','🇫🇷 +33'],['+49','🇩🇪 +49'],['+44','🇬🇧 +44']];
 const DURATIONS = [[60,'1u'],[90,'1u30'],[120,'2u']];
 const durName = m => (DURATIONS.find(d => d[0] === +m) || [,'1u'])[1];
 const SLOT_TIMES = (() => { const t = []; for(let h = 9; h <= 23; h++){ t.push(`${String(h).padStart(2,'0')}:00`, `${String(h).padStart(2,'0')}:30`) } return t })();
@@ -364,7 +379,9 @@ function normPhone(v){
   return /^\+[1-9][0-9]{7,14}$/.test(p) ? p : null;
 }
 const showPhone = p => p ? p.replace(/^\+32(\d{3})(\d{2})(\d{2})(\d{2})$/, '+32 $1 $2 $3 $4') : '';
-const teamLine = t => [t?.player_count ? `${t.player_count} spelers` : '', levelName(t?.level)].filter(Boolean).join(' · ');
+const teamLine = t => [t?.player_count ? `${t.player_count} spelers` : '', t?.rank ? `Rank ${t.rank}` : levelName(t?.level)].filter(Boolean).join(' · ');
+const rankPicker = (sel, act) => `<div class="ranks">${Array.from({length:10}, (_, i) => i + 1).map(r => `<button type="button" class="rank ${sel===r?'on':''}" data-act="${act}" data-arg="${r}"><b>${r}</b><small>${RANK_HINT[r] || '&nbsp;'}</small></button>`).join('')}</div>
+  <div class="rank-scale"><span>1 = beginner</span><span>10 = topniveau</span></div>`;
 function readImg(file, size=240){
   return new Promise((res,rej)=>{
     const fr = new FileReader();
@@ -448,7 +465,7 @@ let ui = { screen:'welcome', tab:'planning', y:now.getFullYear(), m:now.getMonth
 let st;
 function resetState(){ st = { user:null, team:null, contact:null, matches:[], calls:[], isAdmin:false, admin:null } }
 resetState();
-let draft = null, channel = null;
+let draft = null, channel = null, signup = {rank:null, cc:'+32'};
 const me = () => st.team?.id;
 const other = m => m.challenger === me() ? m.o : m.c;
 const BOOKED = ['accepted','result_pending','played'];
@@ -523,9 +540,11 @@ async function route(){
 }
 function newDraft(){
   const t = st.team;
-  draft = t ? {name:t.name, logo:t.logo_url, level:t.level || '', count:t.player_count || 8,
+  const md = st.user?.user_metadata || {};
+  draft = t ? {name:t.name, logo:t.logo_url, rank:t.rank || null, count:t.player_count || 8,
                phone: st.contact ? showPhone(st.contact.phone) : '', wa: st.contact ? st.contact.whatsapp_opt_in : false}
-            : {name:'', logo:null, level:'', count:8, phone:'', wa:false};
+            : {name:'', logo:null, rank: md.rank || null, count:8,
+               phone: md.whatsapp && md.phone ? showPhone(md.phone) : '', wa: !!(md.whatsapp && md.phone)};
 }
 function pickDay(d){ ui.date = d; const x = parse(d); ui.y = x.getFullYear(); ui.m = x.getMonth(); ui.time = null }
 
@@ -567,8 +586,19 @@ login: () => `
 signup: () => `
   <form class="screen auth" data-form="signup" novalidate><div class="box">
     ${brand}<h1>Account aanmaken</h1><p class="lead">Maak een account voor je team.</p>
-    ${field('email','E-mailadres','email','jij@voorbeeld.be','Vul een geldig e-mailadres in','email')}
-    ${field('pw','Wachtwoord','password','Minstens 8 tekens','Gebruik minstens 8 tekens','new-password')}
+    <div class="two-col">
+      <div class="field" id="f-first"><label for="first">Voornaam *</label><input class="input" id="first" placeholder="Jean" autocomplete="given-name" maxlength="40"><div class="msg">Vul je voornaam in</div></div>
+      <div class="field" id="f-last"><label for="last">Achternaam *</label><input class="input" id="last" placeholder="Dupont" autocomplete="family-name" maxlength="40"><div class="msg">Vul je achternaam in</div></div>
+    </div>
+    ${field('email','E-mailadres *','email','email@voorbeeld.be','Vul een geldig e-mailadres in','email')}
+    <div class="field" id="f-tel"><label for="tel">Telefoonnummer *</label>
+      <div class="phone-row"><select class="input" id="cc" data-signup="cc">${COUNTRIES.map(([v,l]) => `<option value="${v}" ${signup.cc===v?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="input" id="tel" type="tel" inputmode="tel" placeholder="470 12 34 56" autocomplete="tel-national" maxlength="20"></div>
+      <div class="msg">Vul een geldig gsm-nummer in</div></div>
+    ${field('pw','Wachtwoord *','password','Minstens 8 tekens','Gebruik minstens 8 tekens','new-password')}
+    ${field('pw2','Wachtwoord bevestigen *','password','Herhaal je wachtwoord','De wachtwoorden zijn niet gelijk','new-password')}
+    <div class="field" id="f-rank"><span class="flabel">Rank van je team *</span>${rankPicker(signup.rank, 'signupRank')}<div class="msg">Kies de rank van je team</div></div>
+    <label class="check" id="f-wa"><input type="checkbox" id="wa"><span>Stuur ons een WhatsApp-bericht als een team een tegenstander zoekt, en als onze wedstrijd bevestigd of geannuleerd wordt. Andere teams zien ons nummer nooit.</span></label>
     <div class="form-error">${esc(ui.err)}</div>
     <div class="push">
       <button class="btn btn-red btn-block" type="submit">Account aanmaken</button>
@@ -607,11 +637,7 @@ team: () => {
     <div class="field" id="f-tname"><label for="tname">Teamnaam *</label>
       <input class="input" id="tname" placeholder="Naam van je team" value="${esc(draft.name)}" data-draft="name" maxlength="40">
       <div class="msg">Vul de naam van je team in</div></div>
-    <div class="field" id="f-level"><label for="level">Niveau *</label>
-      <select class="input" id="level" data-draft="level" required>
-        <option value="">Kies je niveau</option>
-        ${LEVELS.map(([v,l])=>`<option value="${v}" ${draft.level===v?'selected':''}>${l}</option>`).join('')}
-      </select><div class="msg">Kies je niveau</div></div>
+    <div class="field" id="f-level"><span class="flabel">Rank *</span>${rankPicker(draft.rank, 'teamRank')}<div class="msg">Kies de rank van je team</div></div>
     <div class="field"><span class="flabel">Aantal spelers *</span>
       <div class="stepper"><button type="button" class="navbtn" data-act="count" data-arg="-1" aria-label="Minder">${I.minus}</button>
         <b id="count">${draft.count}</b>
@@ -943,12 +969,14 @@ const A = {
   shareMatch(id){ const m = st.matches.find(x => x.id === id); if(m) shareWA(matchText(m)) },
   shareText(_, el){ shareWA(el.dataset.text) },
   editTeam(){ newDraft(); ui.screen='team'; window.scrollTo(0,0); render() },
+  signupRank(r){ signup.rank = +r; document.querySelectorAll('[data-act=signupRank]').forEach(b => b.classList.toggle('on', +b.dataset.arg === signup.rank)); document.getElementById('f-rank').classList.remove('invalid') },
+  teamRank(r){ draft.rank = +r; document.querySelectorAll('[data-act=teamRank]').forEach(b => b.classList.toggle('on', +b.dataset.arg === draft.rank)); document.getElementById('f-level').classList.remove('invalid') },
   count(d){ draft.count = Math.max(1, Math.min(30, draft.count + +d)); document.getElementById('count').textContent = draft.count },
   saveTeam(){
     let first = null;
     const mark = (el,bad) => { el.classList.toggle('invalid',bad); if(bad&&!first) first=el };
     mark(document.getElementById('f-tname'), !draft.name.trim());
-    mark(document.getElementById('f-level'), !draft.level);
+    mark(document.getElementById('f-level'), !draft.rank);
     const phone = normPhone(draft.phone);
     mark(document.getElementById('f-phone'), phone === null);
     mark(document.getElementById('f-wa'), !!phone && !draft.wa);
@@ -959,7 +987,7 @@ const A = {
     err.textContent='';
     run(async()=>{
       const logoUrl = draft.logo?.startsWith('data:') ? await uploadImage(draft.logo,'logo') : (draft.logo || null);
-      const row = {name:draft.name.trim(), level:draft.level, player_count:draft.count, logo_url:logoUrl};
+      const row = {name:draft.name.trim(), rank:draft.rank, player_count:draft.count, logo_url:logoUrl};
       const team = st.team ? await q(sb.from('teams').update(row).eq('id', me()).select('id').single())
                            : await q(sb.from('teams').insert({...row, province:DEFAULT_PROVINCE}).select('id').single());
       if(phone) await q(sb.from('team_contacts').upsert({team_id:team.id, phone, whatsapp_opt_in:!!draft.wa, updated_at:new Date().toISOString()}, {onConflict:'team_id'}));
@@ -1057,13 +1085,15 @@ document.addEventListener('click', e => {
   const fn = A[el.dataset.act]; if(fn){ e.preventDefault(); fn(el.dataset.arg, el, e) }
 });
 document.addEventListener('input', e => {
+  // a red field becomes normal again as soon as something is typed in it
+  if(e.target.closest('form') && e.target.value){ e.target.closest('.field')?.classList.remove('invalid') }
   const k = e.target.dataset.draft; if(k==null || !draft) return;
   if(k === 'wa'){ draft.wa = e.target.checked; e.target.closest('.check').classList.remove('invalid'); const te = document.getElementById('teamErr'); if(te) te.textContent = ''; return }
   draft[k] = e.target.value;
   const holder = e.target.closest('.field'); if(holder && e.target.value.trim()) holder.classList.remove('invalid');
 });
 document.addEventListener('change', async e => {
-  if(e.target.dataset.draft === 'level'){ draft.level = e.target.value; e.target.closest('.field').classList.toggle('invalid', !draft.level); return }
+  if(e.target.dataset.signup === 'cc'){ signup.cc = e.target.value; return }
   const file = e.target.files?.[0]; if(e.target.dataset.file !== 'logo' || !file) return;
   try{ draft.logo = await readImg(file, 320); render() }catch(err){ toast('Kan deze afbeelding niet lezen', true) }
 });
@@ -1096,6 +1126,17 @@ document.addEventListener('submit', e => {
   const pv = document.getElementById('pw').value;
   const badP = f==='signup' ? pv.length < 8 : !pv;
   document.getElementById('f-pw').classList.toggle('invalid', badP);
+  let meta = null;
+  if(f==='signup'){
+    const first = document.getElementById('first').value.trim(), last = document.getElementById('last').value.trim();
+    const cc = document.getElementById('cc').value, raw = document.getElementById('tel').value.replace(/[\s.\-\/()]/g, '').replace(/^0/, '');
+    const phone = /^[1-9][0-9]{6,13}$/.test(raw) ? cc + raw : null;
+    const badPw2 = !badP && document.getElementById('pw2').value !== pv;
+    const bad = {first:!first, last:!last, tel:!phone, pw2:badPw2, rank:!signup.rank};
+    Object.entries(bad).forEach(([k, v]) => document.getElementById('f-' + k).classList.toggle('invalid', v));
+    if(badE || badP || Object.values(bad).some(Boolean)){ err.textContent = 'Vul de velden in het rood in.'; return }
+    meta = {first_name:first, last_name:last, phone, rank:signup.rank, whatsapp:document.getElementById('wa').checked};
+  }
   if(badE || badP) return;
   busy(true);
   (async()=>{
@@ -1105,7 +1146,7 @@ document.addEventListener('submit', e => {
         if(error) throw error;
         st.user = data.user;
       } else {
-        const {data, error} = await sb.auth.signUp({email:ev, password:pv, options:{emailRedirectTo: appUrl()}});
+        const {data, error} = await sb.auth.signUp({email:ev, password:pv, options:{emailRedirectTo: appUrl(), data: meta}});
         if(error) throw error;
         if(!data.session){
           ui.info = `We stuurden een bevestigingslink naar ${ev}. Open die en log daarna hier in.`;
