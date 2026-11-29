@@ -13,5 +13,7 @@ window.FAIRPLAY_CONFIG = {
   // a secret of the Edge Function "notify" in Supabase – never put it here.
   // The sports hall where all friendlies are played
   venueName: 'Circus Arena',
+  // Optional: the hall's own booking page, opened for Voetbal / Verjaardag / Bubble voetbal
+  bookingUrl: '',
   vapidPublicKey: 'BNd3RqfFIwZH-uRPgXfNIK_BQqBKCu6a-iY0T3JoVmVRkzDByu1dh3wBMuSgmvqiY_iIkgK2lQE58434QrOW_a4',
 };

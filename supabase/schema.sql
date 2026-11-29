@@ -427,6 +427,21 @@ begin
   return new_id;
 end $$;
 
+-- Open searches for the planning page. Also for visitors without an account (anon),
+-- so the planning can be seen before logging in. Only public team details are returned.
+create or replace function public.open_searches(p_province text, p_from date, p_to date)
+returns table (id uuid, team_id uuid, day date, kickoff time, duration_minutes smallint,
+               team_name text, logo_url text, rank smallint, player_count smallint, level text)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.team_id, c.day, c.kickoff, c.duration_minutes, t.name, t.logo_url, t.rank, t.player_count, t.level
+  from calls c join teams t on t.id = c.team_id
+  where c.status = 'open' and t.province = p_province
+    and c.day between greatest(p_from, current_date) and least(p_to, current_date + 180)
+  order by c.day, c.kickoff
+$$;
+revoke execute on function public.open_searches(text, date, date) from public;
+grant execute on function public.open_searches(text, date, date) to anon, authenticated;
+
 -- Remove ("Verwijder") your own search.
 create or replace function public.cancel_call(p_call uuid) returns void
 language sql security definer set search_path = public as $$
