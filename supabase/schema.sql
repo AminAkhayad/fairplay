@@ -856,3 +856,6 @@ begin
     alter publication supabase_realtime add table public.calls;
   end if;
 end $$;
+
+-- let the API pick up new and changed functions right away
+notify pgrst, 'reload schema';

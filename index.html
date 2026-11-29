@@ -504,7 +504,18 @@ async function loadMatches(){
     .or(`challenger.eq.${id},opponent.eq.${id}`).order('day').order('kickoff'));
 }
 async function loadCalls(){
-  const rows = await q(sb.rpc('open_searches', {p_province: st.team?.province || DEFAULT_PROVINCE, p_from: todayIso(), p_to: addDays(todayIso(), 120)}));
+  const prov = st.team?.province || DEFAULT_PROVINCE;
+  const {data, error} = await sb.rpc('open_searches', {p_province: prov, p_from: todayIso(), p_to: addDays(todayIso(), 120)});
+  let rows = data;
+  if(error){
+    // database not updated yet (schema.sql not run): logged-in users read the table directly, visitors see nothing
+    if(!/open_searches|PGRST202|schema cache/i.test(error.message + ' ' + error.code)) throw error;
+    console.warn('open_searches missing — run supabase/schema.sql', error);
+    rows = !st.user ? [] : (await q(sb.from('calls').select(`id, team_id, day, kickoff, duration_minutes, team:teams!inner(${TCOLS})`)
+      .eq('status', 'open').eq('team.province', prov).gte('day', todayIso()).lte('day', addDays(todayIso(), 120)).order('day').order('kickoff')))
+      .map(c => ({id:c.id, team_id:c.team_id, day:c.day, kickoff:c.kickoff, duration_minutes:c.duration_minutes,
+                  team_name:c.team?.name, logo_url:c.team?.logo_url, rank:c.team?.rank, player_count:c.team?.player_count, level:c.team?.level}));
+  }
   st.calls = rows.map(r => ({id:r.id, team_id:r.team_id, day:r.day, kickoff:r.kickoff, duration_minutes:r.duration_minutes, status:'open',
     team:{id:r.team_id, name:r.team_name, logo_url:r.logo_url, rank:r.rank, player_count:r.player_count, level:r.level}}));
 }
