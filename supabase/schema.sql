@@ -78,6 +78,8 @@ create unique index if not exists calls_one_open_per_slot on public.calls (team_
 -- invitation waves: 1 = teams of rank ±1 (first 15 minutes), 2 = all teams
 alter table public.calls add column if not exists wave smallint not null default 1;
 alter table public.calls add column if not exists opened_at timestamptz not null default now();
+-- auto = Fair Play invites registered teams (WhatsApp + push); false = the team shares its own link
+alter table public.calls add column if not exists auto boolean not null default true;
 
 -- A field reservation at the hall, optionally with "Ik zoek een tegenstander".
 create table if not exists public.reservations (
@@ -426,7 +428,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare c calls; owner_rank smallint; prov text; near_count int;
 begin
   select * into c from calls where id = p_call;
-  if c.id is null then return; end if;
+  if c.id is null or not c.auto then return; end if;   -- shared by the team itself: nobody is invited automatically
   select rank, province into owner_rank, prov from teams where id = c.team_id;
   select count(*) into near_count from teams t
     where t.province = prov and t.id <> c.team_id and owner_rank is not null and t.rank between owner_rank - 1 and owner_rank + 1;
@@ -438,7 +440,9 @@ begin
 end $$;
 
 -- Reserve a field; with p_opponent the search for an opponent starts behind the scenes.
-create or replace function public.make_reservation(p_day date, p_kickoff time, p_duration int, p_players int, p_opponent boolean)
+drop function if exists public.make_reservation(date, time, int, int, boolean);
+create or replace function public.make_reservation(p_day date, p_kickoff time, p_duration int, p_players int, p_opponent boolean,
+                                                   p_auto boolean default true)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare me uuid := public.my_team(); rid uuid; cid uuid;
 begin
@@ -451,7 +455,7 @@ begin
   end if;
   if p_opponent and public.booked(me, me, p_day) then raise exception 'Je team speelt op deze dag al een wedstrijd'; end if;
   if p_opponent then
-    insert into calls (team_id, day, kickoff, duration_minutes) values (me, p_day, p_kickoff, p_duration) returning id into cid;
+    insert into calls (team_id, day, kickoff, duration_minutes, auto) values (me, p_day, p_kickoff, p_duration, coalesce(p_auto, true)) returning id into cid;
   end if;
   insert into reservations (team_id, day, kickoff, duration_minutes, players, wants_opponent, call_id)
     values (me, p_day, p_kickoff, p_duration, p_players, p_opponent, cid) returning id into rid;
@@ -483,6 +487,16 @@ begin
   update reservations set wants_opponent = false where id = r.id;
 end $$;
 
+-- A search the team shared itself: let Fair Play invite the registered teams after all.
+create or replace function public.go_auto(p_reservation uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_team(); r reservations;
+begin
+  select * into r from reservations where id = p_reservation and team_id = me and status = 'reserved';
+  if r.id is null then raise exception 'Reservatie niet gevonden'; end if;
+  update calls set auto = true, wave = 1, opened_at = now() where id = r.call_id and status = 'open' and not auto;
+end $$;
+
 -- Invitations for my team right now (open searches I am invited to).
 create or replace function public.my_invitations()
 returns table (id uuid, team_id uuid, day date, kickoff time, duration_minutes smallint, wave smallint, opened_at timestamptz,
@@ -502,7 +516,8 @@ returns table (id uuid, team_id uuid, day date, kickoff time, duration_minutes s
                team_name text, logo_url text, rank smallint, player_count smallint)
 language sql stable security definer set search_path = public as $$
   select c.id, c.team_id, c.day, c.kickoff, c.duration_minutes, c.status,
-         public.my_team() in (select public.call_invitees(c.id, public.effective_wave(c))),
+         (not c.auto and public.my_team() is not null and public.my_team() <> c.team_id)
+           or public.my_team() in (select public.call_invitees(c.id, public.effective_wave(c))),
          t.name, t.logo_url, t.rank, t.player_count
   from calls c join teams t on t.id = c.team_id
   where c.id = p_call and auth.uid() is not null
@@ -526,7 +541,7 @@ end $$;
 -- the update fires the webhook so the second wave of invitations is sent.
 create or replace function public.widen_searches() returns int
 language sql security definer set search_path = public as $$
-  with u as (update calls set wave = 2 where status = 'open' and wave = 1 and opened_at < now() - interval '15 minutes' returning 1)
+  with u as (update calls set wave = 2 where status = 'open' and auto and wave = 1 and opened_at < now() - interval '15 minutes' returning 1)
   select count(*)::int from u
 $$;
 
@@ -560,7 +575,7 @@ begin
   if c.id is null or c.status <> 'open' then raise exception 'Te laat: een ander team heeft al bevestigd'; end if;
   if c.team_id = me then raise exception 'Dit is je eigen zoekopdracht'; end if;
   if c.day < current_date then raise exception 'Deze dag is al voorbij'; end if;
-  if me not in (select public.call_invitees(c.id, public.effective_wave(c))) then
+  if c.auto and me not in (select public.call_invitees(c.id, public.effective_wave(c))) then
     raise exception 'Deze uitnodiging is (nog) niet voor jouw team';
   end if;
   if public.booked(me, c.team_id, c.day) then raise exception 'Een van beide teams speelt die dag al'; end if;
@@ -959,7 +974,8 @@ begin
     'public.search_opponent(date, time, int)',
     'public.accept_call(uuid)',
     'public.cancel_call(uuid)',
-    'public.make_reservation(date, time, int, int, boolean)',
+    'public.make_reservation(date, time, int, int, boolean, boolean)',
+    'public.go_auto(uuid)',
     'public.cancel_reservation(uuid)',
     'public.stop_search(uuid)',
     'public.my_invitations()',

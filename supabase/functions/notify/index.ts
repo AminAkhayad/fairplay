@@ -2,7 +2,7 @@
 // Called by Database Webhooks on "calls" (Insert + Update) and "matches" (Insert + Update).
 //
 // Flow ("Ik zoek een tegenstander" when reserving):
-//   1. calls INSERT            -> invitation to teams of rank ±1 (wave 1)
+//   1. calls INSERT            -> invitation to teams of rank ±1 (wave 1); only for "Automatisch", not for "Zelf delen"
 //   2. calls UPDATE wave 1 -> 2 -> after 15 minutes: invitation to all other teams (wave 2, via pg_cron)
 //   3. calls UPDATE reopened    -> the opponent cancelled: invite again (wave 1)
 //   4. matches INSERT accepted  -> both teams: match confirmed
@@ -47,9 +47,10 @@ export function messagesFor(p: Payload, names: Record<string, string>, durations
   const n = (id: string) => names[id] || 'Een team';
 
   if (p.table === 'calls') {
-    if (r.status !== 'open') return [];
+    if (r.status !== 'open' || r.auto === false) return [];                                // "Zelf delen": the team shares its own link
     let wave: 1 | 2 | null = null;
     if (p.type === 'INSERT') wave = 1;                                                      // new search
+    else if (p.type === 'UPDATE' && o.auto === false && r.auto !== false) wave = 1;         // switched to "Automatisch"
     else if (p.type === 'UPDATE' && o.status && o.status !== 'open') wave = 1;              // reopened after a cancellation
     else if (p.type === 'UPDATE' && Number(o.wave) === 1 && Number(r.wave) === 2) wave = 2; // 15 minutes passed
     if (!wave) return [];

@@ -105,6 +105,16 @@ a{color:inherit}
 .tabbar .navcount{position:absolute;margin:0;top:4px;left:calc(50% + 6px)}
 .tabbar button{position:relative}
 
+/* popup: automatically or share yourself */
+.choice{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:16px;margin-top:12px}
+.choice:hover{border-color:#3a4658}
+.choice .ic{width:44px;height:44px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(37,211,102,.14);color:#25d366}
+.choice .ic svg{width:24px;height:24px}
+.choice.self .ic{background:rgba(227,38,47,.14);color:var(--accent)}
+.choice b{font-size:16px;display:flex;align-items:center;gap:8px}
+.choice span.d{display:block;font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:4px}
+.choice.rec{border-color:rgba(37,211,102,.55)}
+
 /* activity cards (step 1) */
 .acts4{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .act{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:15px;font-weight:500;color:#cbd2db;text-align:center}
@@ -362,6 +372,7 @@ const I = {
   vs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 9l1.5 4L11 9M15 9h-1.6a1 1 0 0 0 0 2h.6a1 1 0 0 1 0 2H12"/></svg>',
   cake:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21h16v-8H4zM4 16c2 1.2 4 1.2 6 0s4-1.2 6 0 3 1.2 4 0M12 13V9M8 13v-3M16 13v-3M12 6.5a1 1 0 0 1-1-1c0-.9 1-2.5 1-2.5s1 1.6 1 2.5a1 1 0 0 1-1 1z"/></svg>',
   bubble:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="10" r="7.5"/><circle cx="12" cy="8" r="2"/><path d="M8.5 15.5c1-2 2-3 3.5-3s2.5 1 3.5 3M10 17.5 8.5 22M14 17.5l1.5 4.5"/></svg>',
+  share:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>',
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
   wa:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>',
 };
@@ -572,7 +583,7 @@ async function loadCalls(){
     team:{id:r.team_id, name:r.team_name, logo_url:r.logo_url, rank:r.rank, player_count:r.player_count, level:r.level}}));
 }
 async function loadReservations(){
-  st.reservations = await q(sb.from('reservations').select('*, call:calls!reservations_call_id_fkey(id, status, wave, opened_at)')
+  st.reservations = await q(sb.from('reservations').select('*, call:calls!reservations_call_id_fkey(id, status, wave, opened_at, auto)')
     .eq('team_id', me()).order('day').order('kickoff'));
 }
 async function loadInvites(){
@@ -931,7 +942,7 @@ function reservationCard(r){
   if(m) return matchCard({...m, call: m.call || {duration_minutes: r.duration_minutes}}).replace('<span class="pill-status ok">Wedstrijd bevestigd</span>',
     '<span class="pill-status ok">Wedstrijd bevestigd</span>').replace(`data-act="cancelMatch" data-arg="${m.id}">Annuleer`, `data-act="cancelRes" data-arg="${r.id}">Annuleer reservatie`);
   return `<div class="card"><div class="card-top"><div class="grow">
-      ${searching ? `<span class="pill-status wait">Tegenstander zoeken…</span>` : `<span class="pill-status res">Gereserveerd</span>`}
+      ${searching ? `<span class="pill-status wait">Tegenstander zoeken…${r.call.auto === false ? ' (zelf gedeeld)' : ''}</span>` : `<span class="pill-status res">Gereserveerd</span>`}
       <b>${nice(r.day)} · ${timeRange(r.kickoff, r.duration_minutes)}</b>
       <span>${r.players ? r.players + ' spelers · ' : ''}${esc(LOCATION)}</span></div></div>
     <div class="row-btns">
@@ -1034,9 +1045,32 @@ function adminPage(){
 /* ================= sheets ================= */
 const closeBtn = `<button class="iconbtn" data-act="close" aria-label="Sluiten">${I.x}</button>`;
 const SH = {
+oppChoice: () => `<div class="sheet"><div class="sheet-head"><h2>Hoe wil je een tegenstander zoeken?</h2>${closeBtn}</div>
+    <p class="subtle">${nice(ui.date)} · ${timeRange(ui.time, ui.dur)} · ${esc(LOCATION)}</p>
+    <button class="choice rec" data-act="reserveAuto"><span class="ic">${I.wa}</span>
+      <div><b>Automatisch <span class="tag ok" style="margin:0">Aanbevolen</span></b>
+      <span class="d">Fair Play stuurt zelf een WhatsApp-uitnodiging naar de ingeschreven teams van jouw niveau (rank ±1). Na ${WAIT_MIN} minuten zonder antwoord gaat ze naar alle teams. Wie eerst accepteert, speelt.</span></div></button>
+    <button class="choice self" data-act="reserveSelf"><span class="ic">${I.share}</span>
+      <div><b>Zelf delen</b>
+      <span class="d">Je deelt de uitnodiging zelf in je eigen WhatsApp-groepen. Alleen wie jouw link krijgt, kan accepteren. Later kun je nog overschakelen naar automatisch.</span></div></button>
+    <div class="push"><button class="btn btn-outline btn-block" data-act="close">Annuleren</button></div></div>`,
 waiting: ({rid}) => {
   const r = st.reservations.find(x => x.id === rid);
   if(!r) return `<div class="sheet"><div class="empty">Reservatie niet gevonden.</div><div class="push"><button class="btn btn-outline btn-block" data-act="close">Sluiten</button></div></div>`;
+  if(r.call && r.call.auto === false && r.call.status === 'open') return `<div class="sheet"><div class="sheet-head"><h2>Deel je uitnodiging</h2>${closeBtn}</div>
+    <p class="subtle">${nice(r.day)} · ${timeRange(r.kickoff, r.duration_minutes)} · ${esc(LOCATION)}</p>
+    <ol class="steps">
+      <li class="done"><i>✓</i><span><b>Reservatie bevestigd</b></span></li>
+      <li class="now"><i>2</i><span><b>Deel de uitnodiging</b> in je WhatsApp-groepen — alleen wie de link krijgt, kan accepteren</span></li>
+      <li><i>3</i><span><b>Match!</b> Wie eerst accepteert, speelt. Je krijgt een melding en het WhatsApp-nummer van de andere kapitein</span></li>
+    </ol>
+    ${waPreview(inviteText(st.team.name, r.day, r.kickoff, r.duration_minutes, `${appUrl()}#i=${r.call_id}`))}
+    <div class="push">
+      <button class="btn btn-wa btn-block btn-big" data-act="shareWait" data-arg="${r.id}">${I.wa}Deel via WhatsApp</button>
+      <button class="btn btn-outline btn-block" data-act="goAuto" data-arg="${r.id}">Toch automatisch laten zoeken</button>
+      <div class="row-btns" style="justify-content:space-between"><button class="btn btn-outline" style="height:40px" data-act="close">Sluiten</button>
+        <button class="btn-remove" data-act="stopSearch" data-arg="${r.id}">Stop met zoeken</button></div>
+    </div></div>`;
   const c = r.call || {}, left = c.opened_at ? waitLeft(c) : 0, wave2 = c.wave >= 2 || (c.opened_at && left === 0);
   const rank = st.team?.rank;
   return `<div class="sheet"><div class="sheet-head"><h2>We zoeken een tegenstander</h2>${closeBtn}</div>
@@ -1142,14 +1176,12 @@ const A = {
   reserve(){
     if(!ui.time) return;
     if(needLogin('om te reserveren')) return;
-    const day = ui.date, time = ui.time, dur = ui.dur, players = ui.players || st.team?.player_count || 10, opp = ui.wantOpp;
-    run(async()=>{
-      const out = await q(sb.rpc('make_reservation', {p_day:day, p_kickoff:time, p_duration:dur, p_players:players, p_opponent:opp}));
-      ui.time = null; ui.wantOpp = false;
-      await loadAll(); refresh();
-      openSheet({type: opp ? 'waiting' : 'reserved', rid: out.reservation_id});
-    });
+    if(ui.wantOpp) return openSheet({type:'oppChoice'});   // popup: automatically or share yourself
+    doReserve(false, true);
   },
+  reserveAuto(){ doReserve(true, true) },
+  reserveSelf(){ doReserve(true, false) },
+  goAuto(rid){ run(async()=>{ await q(sb.rpc('go_auto', {p_reservation:rid})); await loadAll(); refresh(); openSheet({type:'waiting', rid}); toast('Fair Play stuurt nu de uitnodigingen') }) },
   openWaiting(rid){ openSheet({type:'waiting', rid}) },
   shareWait(rid){ const r = st.reservations.find(x => x.id === rid); if(r) shareWA(inviteText(st.team.name, r.day, r.kickoff, r.duration_minutes, `${appUrl()}#i=${r.call_id}`)) },
   stopSearch(rid){
@@ -1292,6 +1324,15 @@ const A = {
   backdrop(_,el,e){ if(e.target===el) A.close() },
 };
 
+function doReserve(opp, auto){
+  const day = ui.date, time = ui.time, dur = ui.dur, players = ui.players || st.team?.player_count || 10;
+  run(async()=>{
+    const out = await q(sb.rpc('make_reservation', {p_day:day, p_kickoff:time, p_duration:dur, p_players:players, p_opponent:opp, p_auto:auto}));
+    ui.time = null; ui.wantOpp = false;
+    await loadAll(); refresh();
+    openSheet({type: opp ? 'waiting' : 'reserved', rid: out.reservation_id});
+  });
+}
 // visitors see the planning; acting needs an account
 function needLogin(what){
   if(st.user) return false;

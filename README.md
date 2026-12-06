@@ -14,7 +14,12 @@ All friendlies are played at one hall (`venueName` / `venueLocation` in `config.
 - **Planning** (no login needed to look): 1. what to book (Voetbal, Verjaardag, Bubble voetbal)
   → 2. date → 3. duration → 4. time → 5. **your reservation**: number of players and the checkbox
   **"Ik zoek een tegenstander"** → *Reservering bevestigen* (login needed).
-- **Behind the scenes** when the box is ticked:
+- With the box ticked a **popup** asks how to find an opponent:
+  - **Automatisch** (`calls.auto = true`, default): Fair Play invites the registered teams, see below;
+  - **Zelf delen** (`calls.auto = false`): nobody is invited automatically; the team shares its own
+    WhatsApp link (`#i=<call id>`) and any team with the link can accept. *Toch automatisch laten zoeken*
+    switches later (`go_auto`), which sends the first wave.
+- **Behind the scenes** for *Automatisch*:
   1. invitation (WhatsApp + push) to teams of the same **rank ±1**;
   2. a **waiting screen** with a 15-minute countdown and a preview of the WhatsApp invitation;
   3. no answer after **15 minutes** → the invitation goes to **all teams** (pg_cron job `widen_searches`);
