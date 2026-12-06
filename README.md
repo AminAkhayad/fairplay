@@ -78,5 +78,5 @@ a normal WhatsApp account cannot send automatic messages.
 3. Create a **permanent access token** (System user in Business Settings, permission `whatsapp_business_messaging`).
 4. Supabase → Edge Functions → Secrets: `WHATSAPP_TOKEN` (the token) and `WHATSAPP_PHONE_NUMBER_ID`
    (shown next to the phone number in the Meta app). Optional: `WHATSAPP_API_VERSION` (default `v23.0`).
-5. Make sure the webhooks on `calls` (Insert) and `matches` (Insert + Update) exist (see push notifications).
+5. Make sure the webhooks on `calls` (Insert + Update) and `matches` (Insert + Update) exist (see push notifications).
 
