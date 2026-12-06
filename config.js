@@ -15,5 +15,9 @@ window.FAIRPLAY_CONFIG = {
   venueName: 'Circus Arena',
   // Optional: the hall's own booking page, opened for Voetbal / Verjaardag / Bubble voetbal
   bookingUrl: '',
+  // Address shown in reservations and invitations
+  venueLocation: 'Circus Arena, Dok Noord, Gent',
+  // Optional: price per player per hour (e.g. 9) to show prices; leave 0 to hide them
+  pricePerPlayerHour: 0,
   vapidPublicKey: 'BNd3RqfFIwZH-uRPgXfNIK_BQqBKCu6a-iY0T3JoVmVRkzDByu1dh3wBMuSgmvqiY_iIkgK2lQE58434QrOW_a4',
 };

@@ -75,6 +75,26 @@ alter table public.calls add column if not exists duration_minutes smallint not 
 alter table public.calls drop constraint if exists calls_duration_check;
 alter table public.calls add constraint calls_duration_check check (duration_minutes in (60, 90, 120));
 create unique index if not exists calls_one_open_per_slot on public.calls (team_id, day, kickoff) where status = 'open';
+-- invitation waves: 1 = teams of rank ±1 (first 15 minutes), 2 = all teams
+alter table public.calls add column if not exists wave smallint not null default 1;
+alter table public.calls add column if not exists opened_at timestamptz not null default now();
+
+-- A field reservation at the hall, optionally with "Ik zoek een tegenstander".
+create table if not exists public.reservations (
+  id                uuid primary key default gen_random_uuid(),
+  team_id           uuid not null references public.teams(id) on delete cascade,
+  day               date not null,
+  kickoff           time not null,
+  duration_minutes  smallint not null check (duration_minutes in (60, 90, 120)),
+  players           smallint check (players between 1 and 30),
+  wants_opponent    boolean not null default false,
+  call_id           uuid references public.calls(id) on delete set null,
+  status            text not null default 'reserved' check (status in ('reserved','cancelled')),
+  created_at        timestamptz not null default now()
+);
+create index if not exists reservations_team on public.reservations (team_id, day);
+create unique index if not exists reservations_one_per_slot on public.reservations (team_id, day, kickoff) where status = 'reserved';
+
 
 create table if not exists public.matches (
   id                uuid primary key default gen_random_uuid(),
@@ -309,6 +329,11 @@ alter table public.goals enable row level security;
 drop policy if exists goals_read on public.goals;
 create policy goals_read on public.goals for select to authenticated using (true);
 
+-- reservations: a team only sees its own; changes go through the functions
+alter table public.reservations enable row level security;
+drop policy if exists reservations_own on public.reservations;
+create policy reservations_own on public.reservations for select to authenticated using (team_id = public.my_team());
+
 drop policy if exists ratings_read on public.ratings;
 create policy ratings_read on public.ratings for select to authenticated using (true);
 
@@ -385,6 +410,126 @@ begin
   return new_id;
 end $$;
 
+-- ---------- reservations & invitations ----------------------------------
+
+-- The wave a search is in right now: after 15 minutes it goes to every team,
+-- even if the scheduled job (pg_cron) has not updated the row yet.
+create or replace function public.effective_wave(c calls) returns smallint
+language sql stable as $$
+  select case when c.wave >= 2 or c.opened_at < now() - interval '15 minutes' then 2 else 1 end::smallint
+$$;
+
+-- Teams invited to a search. Wave 1 = same rank ±1 (if fewer than 3 such teams: everybody).
+-- Wave 2 = every other team of the province. Teams already playing that day are left out.
+create or replace function public.call_invitees(p_call uuid, p_wave int) returns setof uuid
+language plpgsql stable security definer set search_path = public as $$
+declare c calls; owner_rank smallint; prov text; near_count int;
+begin
+  select * into c from calls where id = p_call;
+  if c.id is null then return; end if;
+  select rank, province into owner_rank, prov from teams where id = c.team_id;
+  select count(*) into near_count from teams t
+    where t.province = prov and t.id <> c.team_id and owner_rank is not null and t.rank between owner_rank - 1 and owner_rank + 1;
+  return query
+    select t.id from teams t
+    where t.province = prov and t.id <> c.team_id
+      and not public.booked(t.id, t.id, c.day)
+      and (p_wave >= 2 or near_count < 3 or t.rank between owner_rank - 1 and owner_rank + 1);
+end $$;
+
+-- Reserve a field; with p_opponent the search for an opponent starts behind the scenes.
+create or replace function public.make_reservation(p_day date, p_kickoff time, p_duration int, p_players int, p_opponent boolean)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_team(); rid uuid; cid uuid;
+begin
+  if me is null then raise exception 'Maak eerst je team aan'; end if;
+  if p_day < current_date then raise exception 'Deze dag is al voorbij'; end if;
+  if p_kickoff is null then raise exception 'Kies een uur'; end if;
+  if p_duration not in (60, 90, 120) then raise exception 'Kies een duur van 1u, 1u30 of 2u'; end if;
+  if exists (select 1 from reservations where team_id = me and day = p_day and kickoff = p_kickoff and status = 'reserved') then
+    raise exception 'Je hebt dit uur al gereserveerd';
+  end if;
+  if p_opponent and public.booked(me, me, p_day) then raise exception 'Je team speelt op deze dag al een wedstrijd'; end if;
+  if p_opponent then
+    insert into calls (team_id, day, kickoff, duration_minutes) values (me, p_day, p_kickoff, p_duration) returning id into cid;
+  end if;
+  insert into reservations (team_id, day, kickoff, duration_minutes, players, wants_opponent, call_id)
+    values (me, p_day, p_kickoff, p_duration, p_players, p_opponent, cid) returning id into rid;
+  return jsonb_build_object('reservation_id', rid, 'call_id', cid);
+end $$;
+
+-- Cancel your reservation; a running search stops, a planned match is cancelled.
+create or replace function public.cancel_reservation(p_reservation uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_team(); r reservations;
+begin
+  select * into r from reservations where id = p_reservation and team_id = me for update;
+  if r.id is null or r.status <> 'reserved' then raise exception 'Reservatie niet gevonden'; end if;
+  update reservations set status = 'cancelled' where id = r.id;
+  if r.call_id is not null then
+    update calls set status = 'cancelled' where id = r.call_id and status = 'open';
+    update matches set status = 'cancelled', cancelled_by = me where call_id = r.call_id and status = 'accepted';
+  end if;
+end $$;
+
+-- Stop looking for an opponent but keep the reservation.
+create or replace function public.stop_search(p_reservation uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare me uuid := public.my_team(); r reservations;
+begin
+  select * into r from reservations where id = p_reservation and team_id = me;
+  if r.id is null then raise exception 'Reservatie niet gevonden'; end if;
+  update calls set status = 'cancelled' where id = r.call_id and status = 'open';
+  update reservations set wants_opponent = false where id = r.id;
+end $$;
+
+-- Invitations for my team right now (open searches I am invited to).
+create or replace function public.my_invitations()
+returns table (id uuid, team_id uuid, day date, kickoff time, duration_minutes smallint, wave smallint, opened_at timestamptz,
+               team_name text, logo_url text, rank smallint, player_count smallint)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.team_id, c.day, c.kickoff, c.duration_minutes, public.effective_wave(c), c.opened_at,
+         t.name, t.logo_url, t.rank, t.player_count
+  from calls c join teams t on t.id = c.team_id
+  where c.status = 'open' and c.day >= current_date and public.my_team() is not null
+    and public.my_team() in (select public.call_invitees(c.id, public.effective_wave(c)))
+  order by c.day, c.kickoff
+$$;
+
+-- One search by id (for the invitation link), if it is meant for my team.
+create or replace function public.invitation(p_call uuid)
+returns table (id uuid, team_id uuid, day date, kickoff time, duration_minutes smallint, status text, invited boolean,
+               team_name text, logo_url text, rank smallint, player_count smallint)
+language sql stable security definer set search_path = public as $$
+  select c.id, c.team_id, c.day, c.kickoff, c.duration_minutes, c.status,
+         public.my_team() in (select public.call_invitees(c.id, public.effective_wave(c))),
+         t.name, t.logo_url, t.rank, t.player_count
+  from calls c join teams t on t.id = c.team_id
+  where c.id = p_call and auth.uid() is not null
+$$;
+
+-- After a match is on: first name and WhatsApp number of the other captain (only if they agreed to WhatsApp).
+create or replace function public.match_contact(p_match uuid)
+returns table (first_name text, phone text)
+language plpgsql stable security definer set search_path = public, auth as $$
+begin
+  return query
+  select coalesce(u.raw_user_meta_data->>'first_name', ''), case when tc.whatsapp_opt_in then tc.phone end
+  from matches m
+  join teams t on t.id = case when m.challenger = public.my_team() then m.opponent else m.challenger end
+  join auth.users u on u.id = t.owner
+  left join team_contacts tc on tc.team_id = t.id
+  where m.id = p_match and m.status = 'accepted' and public.my_team() in (m.challenger, m.opponent);
+end $$;
+
+-- Moves searches older than 15 minutes to wave 2 (every team). Run every minute by pg_cron;
+-- the update fires the webhook so the second wave of invitations is sent.
+create or replace function public.widen_searches() returns int
+language sql security definer set search_path = public as $$
+  with u as (update calls set wave = 2 where status = 'open' and wave = 1 and opened_at < now() - interval '15 minutes' returning 1)
+  select count(*)::int from u
+$$;
+
 -- Search an opponent: your team is free on this day/time and looks for a match.
 -- Every other team gets a notification; the first team that confirms plays.
 create or replace function public.search_opponent(p_day date, p_kickoff time, p_duration int) returns uuid
@@ -415,6 +560,9 @@ begin
   if c.id is null or c.status <> 'open' then raise exception 'Te laat: een ander team heeft al bevestigd'; end if;
   if c.team_id = me then raise exception 'Dit is je eigen zoekopdracht'; end if;
   if c.day < current_date then raise exception 'Deze dag is al voorbij'; end if;
+  if me not in (select public.call_invitees(c.id, public.effective_wave(c))) then
+    raise exception 'Deze uitnodiging is (nog) niet voor jouw team';
+  end if;
   if public.booked(me, c.team_id, c.day) then raise exception 'Een van beide teams speelt die dag al'; end if;
   update calls set status = 'closed' where id = c.id;
   insert into matches (day, challenger, opponent, status, kickoff, call_id)
@@ -532,6 +680,11 @@ begin
   update matches set status = 'cancelled',
     cancelled_by = case when m.status = 'accepted' then me end   -- withdrawing a request does not count
   where id = p_match;
+  -- the team that accepted an invitation cancels: the reservation stays, look for a new opponent
+  if m.status = 'accepted' and m.call_id is not null and me = m.opponent and m.day >= current_date
+     and exists (select 1 from reservations where call_id = m.call_id and status = 'reserved') then
+    update calls set status = 'open', wave = 1, opened_at = now() where id = m.call_id;
+  end if;
 end $$;
 
 -- Enter the score after the match day. The other team must confirm it.
@@ -806,6 +959,12 @@ begin
     'public.search_opponent(date, time, int)',
     'public.accept_call(uuid)',
     'public.cancel_call(uuid)',
+    'public.make_reservation(date, time, int, int, boolean)',
+    'public.cancel_reservation(uuid)',
+    'public.stop_search(uuid)',
+    'public.my_invitations()',
+    'public.invitation(uuid)',
+    'public.match_contact(uuid)',
     'public.save_push_subscription(text, text, text)',
     'public.remove_push_subscription(text)',
     'public.admin_stats(int)']
@@ -858,4 +1017,23 @@ begin
 end $$;
 
 -- let the API pick up new and changed functions right away
+-- ---------- every minute: invitations go to all teams after 15 minutes ----------
+-- Needs the pg_cron extension (Database → Extensions → pg_cron). Without it the
+-- app still shows invitations to all teams after 15 minutes, but no second push/WhatsApp wave.
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('fairplay-widen-searches', '* * * * *', 'select public.widen_searches()');
+  end if;
+end $$;
+revoke execute on function public.widen_searches() from public, anon, authenticated;
+revoke execute on function public.call_invitees(uuid, int) from public, anon, authenticated;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'service_role') then
+    grant execute on function public.call_invitees(uuid, int) to service_role;   -- used by the notify function
+    grant execute on function public.widen_searches() to service_role;
+  end if;
+end $$;
+
 notify pgrst, 'reload schema';

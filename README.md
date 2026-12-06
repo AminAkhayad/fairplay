@@ -9,21 +9,22 @@ Futsal matchmaking: when your official opponent forfeits, find another team in y
 
 ## How it works
 
-All friendlies are played at one hall (`venueName` in `config.js`, now Circus Arena).
+All friendlies are played at one hall (`venueName` / `venueLocation` in `config.js`, now Circus Arena).
 
-- **Accounts** use Supabase Auth (passwords hashed with bcrypt by Supabase).
-- **Team**: name, level, number of players and an optional logo. No player list, no hall.
-- **Planning** (styled like a hall booking page): 1. pick a date → 2. pick a duration (1h, 1h30, 2h)
-  → 3. teams that look for an opponent at that time, each with a green **Bevestig** button
-  → 4. pick a time and press **Tegenstander zoeken**.
-- **First to confirm plays**: when a team searches, every other team gets a push notification;
-  the first team that presses *Bevestig* gets the match (`accept_call`, row-locked, so never two).
-  Your own search shows a red **Verwijder** button.
-- **WhatsApp**: after searching or confirming, a *Deel via WhatsApp* button opens WhatsApp with a
-  ready-made message for the team's group (free; no WhatsApp Business account needed).
-- **Mijn wedstrijden**: upcoming friendlies (share / cancel), own searches, played matches.
-- **Admin** (only accounts with `is_admin = 1` in the `profiles` table): bookings per month, busiest days,
-  kick-off times, levels and more.
+- **Planning** (no login needed to look): 1. what to book (Voetbal, Verjaardag, Bubble voetbal)
+  → 2. date → 3. duration → 4. time → 5. **your reservation**: number of players and the checkbox
+  **"Ik zoek een tegenstander"** → *Reservering bevestigen* (login needed).
+- **Behind the scenes** when the box is ticked:
+  1. invitation (WhatsApp + push) to teams of the same **rank ±1**;
+  2. a **waiting screen** with a 15-minute countdown and a preview of the WhatsApp invitation;
+  3. no answer after **15 minutes** → the invitation goes to **all teams** (pg_cron job `widen_searches`);
+  4. the **first team that accepts** plays (`accept_call`, row-locked).
+- **After acceptance**: both teams get a confirmation (WhatsApp + push + MATCH screen) with date, time,
+  location and the **first name + WhatsApp button of the other captain** (only if they agreed to WhatsApp).
+  If the team that accepted cancels, the reservation stays and the search **restarts automatically**.
+- **Mijn reserveringen**: invitations (Accepteren / Weigeren), upcoming reservations and matches, played matches.
+- **Accounts**: Supabase Auth (bcrypt). **Team**: name, rank 1–10, number of players, optional logo/WhatsApp.
+- **Admin** (`is_admin = 1` in `profiles`): bookings per month, busiest days, kick-off times, …
 - Security is enforced in the database (Row Level Security + functions in `schema.sql`).
 
 ## Setup (one time, ~10 minutes)
@@ -53,11 +54,12 @@ also when the app is closed. Android: works in Chrome. iPhone: only after "Add t
 3. Edge Functions → **Secrets**: add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
    (e.g. `mailto:you@example.com`) and `WEBHOOK_SECRET` (a long random string). The public key
    must match `vapidPublicKey` in `config.js`. Never commit the private key or the webhook secret.
-4. Database → **Webhooks** → create webhooks of type *Supabase Edge Functions* → `notify`,
-   method POST, with HTTP header `x-webhook-secret: <WEBHOOK_SECRET>`:
-   - table `calls`, event Insert (tells all teams that someone searches an opponent)
-   - table `matches`, events Insert + Update
-   - table `messages`, event Insert (only needed if chat comes back)
+4. Database → **Webhooks** (Integrations → Database Webhooks) → webhooks of type *Supabase Edge Functions* → `notify`,
+   method POST, HTTP header `x-webhook-secret: <WEBHOOK_SECRET>`:
+   - table `calls`, events **Insert + Update** (invitations, second wave after 15 minutes, restart after a cancellation)
+   - table `matches`, events Insert + Update (confirmation and cancellation)
+5. Database → **Extensions** → enable **pg_cron**, then run `schema.sql` again: it schedules `widen_searches`
+   every minute (the 15-minute step to all teams).
 
 ## WhatsApp messages (optional, paid per message)
 
@@ -69,10 +71,10 @@ a normal WhatsApp account cannot send automatic messages.
 1. Create a Meta Business account and a WhatsApp Business app at <https://developers.facebook.com>
    (WhatsApp → Getting started). Add a phone number for Fair Play (not a number already used in WhatsApp).
 2. Create 3 message templates (WhatsApp Manager → Message templates), language **Dutch (nl)**:
-   - `tegenstander_gezocht`: `⚽ {{1}} zoekt een tegenstander op {{2}} om {{3}} ({{4}}) bij Circus Arena. Wie eerst bevestigt in Fair Play, speelt!`
-   - `wedstrijd_bevestigd`: `✅ {{1}} heeft bevestigd: jullie spelen op {{2}} om {{3}} bij Circus Arena.`
-   - `wedstrijd_geannuleerd`: `❌ {{1}} heeft de wedstrijd van {{2}} om {{3}} geannuleerd.`
-   Example values for review: `Gent FC`, `za 14 nov`, `20:00`, `1u30`.
+   - `uitnodiging_wedstrijd`: `⚽ Uitnodiging voor een vriendschappelijke wedstrijd. {{1}} zoekt een tegenstander. 📅 {{2}} 🕗 {{3}} 📍 {{4}}. Accepteer of weiger via {{5}} — wie eerst accepteert, speelt!`
+   - `wedstrijd_bevestigd`: `✅ Wedstrijd bevestigd! Jullie spelen tegen {{1}}. 📅 {{2}} 🕗 {{3}} 📍 {{4}}. Details en contact van de kapitein: {{5}}`
+   - `wedstrijd_geannuleerd`: `❌ {{1}} heeft de wedstrijd van {{2}} ({{3}}) geannuleerd.`
+   Example values for review: `Gent FC`, `zaterdag 12 december`, `20:00 – 21:30`, `Circus Arena, Dok Noord, Gent`, `https://aminakhayad.github.io/fairplay/#i=…`.
 3. Create a **permanent access token** (System user in Business Settings, permission `whatsapp_business_messaging`).
 4. Supabase → Edge Functions → Secrets: `WHATSAPP_TOKEN` (the token) and `WHATSAPP_PHONE_NUMBER_ID`
    (shown next to the phone number in the Meta app). Optional: `WHATSAPP_API_VERSION` (default `v23.0`).
